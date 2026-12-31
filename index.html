@@ -91,10 +91,10 @@
       background: white;
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(30,30,60,0.035);
-      transition: background-color 0.2s ease, opacity 0.2s ease;
-      touch-action: pan-y;
+      transition: background-color 0.2s ease, opacity 0.15s ease;
       user-select: none;
       cursor: pointer;
+      touch-action: none;
     }
 
     .quest-item.status-o {
@@ -112,6 +112,7 @@
       font-weight: 650;
       overflow-wrap: anywhere;
       text-align: left;
+      pointer-events: none;
     }
 
     .quest-item.status-o .quest-name {
@@ -136,11 +137,11 @@
       height: 38px;
       padding: 0;
       border: none;
-      border-radius: 0;
       background: transparent;
       font-size: 18px;
       font-weight: 800;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .o-button {
@@ -158,8 +159,9 @@
     /* 드래그 */
 
     .quest-item.dragging {
-      opacity: 0.4;
+      opacity: 0.45;
       transform: scale(0.98);
+      box-shadow: 0 8px 25px rgba(60,50,120,0.15);
     }
 
     .quest-item.drag-over {
@@ -167,7 +169,7 @@
       outline-offset: 3px;
     }
 
-    /* 퀘스트 입력 영역 */
+    /* 퀘스트 입력 */
 
     .input-area {
       position: fixed;
@@ -257,18 +259,6 @@
       border-radius: 24px;
       padding: 25px 22px;
       box-shadow: 0 15px 50px rgba(0,0,0,0.15);
-    }
-
-    .modal-title {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .modal-description {
-      font-size: 13px;
-      color: #9997a7;
-      margin-bottom: 22px;
     }
 
     .form-label {
@@ -370,12 +360,6 @@
 
     <div class="modal">
 
-      <div class="modal-title">퀘스트 수정</div>
-
-      <div class="modal-description">
-        퀘스트 이름을 수정하거나 삭제할 수 있어요.
-      </div>
-
       <form id="editForm">
 
         <label class="form-label" for="editName">
@@ -396,24 +380,18 @@
             type="button"
             class="delete-button"
             id="deleteTaskButton"
-          >
-            삭제
-          </button>
+          >삭제</button>
 
           <button
             type="button"
             class="cancel-button"
             id="cancelEditButton"
-          >
-            취소
-          </button>
+          >취소</button>
 
           <button
             type="submit"
             class="save-button"
-          >
-            저장
-          </button>
+          >저장</button>
 
         </div>
 
@@ -568,11 +546,8 @@
       });
 
       saveTasks();
-
       questInput.value = "";
-
       render();
-      questInput.focus();
     });
 
     // O / X 변경
@@ -591,7 +566,7 @@
       render();
     }
 
-    // 퀘스트 수정 창 열기
+    // 수정 창
 
     function openEditModal(id) {
       const task = getCurrentTasks().find(task => task.id === id);
@@ -600,13 +575,13 @@
 
       editingTaskId = id;
       editName.value = task.name;
-
       modalOverlay.classList.add("show");
 
-      setTimeout(() => editName.focus(), 100);
+      setTimeout(() => {
+        editName.focus();
+        editName.select();
+      }, 100);
     }
-
-    // 수정 창 닫기
 
     function closeEditModal() {
       modalOverlay.classList.remove("show");
@@ -623,7 +598,7 @@
       }
     });
 
-    // 퀘스트 이름 저장
+    // 이름 저장
 
     editForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -643,7 +618,7 @@
       render();
     });
 
-    // 퀘스트 삭제
+    // 삭제
 
     document.getElementById("deleteTaskButton")
       .addEventListener("click", () => {
@@ -659,137 +634,136 @@
         render();
       });
 
-    // 드래그 상태
+    // 드래그 기능
+
+    const LONG_PRESS_TIME = 400;
 
     let pressTimer = null;
-    let dragTaskId = null;
+    let pressedItem = null;
+    let dragItem = null;
     let dragStarted = false;
-    let pointerStartX = 0;
-    let pointerStartY = 0;
+    let startX = 0;
+    let startY = 0;
     let suppressClick = false;
 
-    function clearDrag() {
-      clearTimeout(pressTimer);
-
-      document.querySelectorAll(".quest-item").forEach(item => {
-        item.classList.remove("dragging", "drag-over");
-      });
-
-      dragTaskId = null;
-      dragStarted = false;
-    }
-
-    function moveTask(sourceId, targetId) {
-      if (sourceId === targetId) return;
-
-      const tasks = [...getCurrentTasks()];
-
-      const from = tasks.findIndex(task => task.id === sourceId);
-      const to = tasks.findIndex(task => task.id === targetId);
-
-      if (from < 0 || to < 0) return;
-
-      const [moved] = tasks.splice(from, 1);
-      tasks.splice(to, 0, moved);
-
-      dailyTasks[selectedDate] = tasks;
-
-      saveTasks();
-      renderTasks();
-    }
-
-    function startDrag(id) {
-      dragTaskId = id;
-      dragStarted = true;
-      suppressClick = true;
-
-      const item = document.querySelector(
-        `[data-task-id="${id}"]`
-      );
-
-      if (item) item.classList.add("dragging");
-
-      if (navigator.vibrate) {
-        navigator.vibrate(30);
+    function clearPressTimer() {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
       }
     }
 
-    function handlePointerMove(event) {
-      if (!dragTaskId) return;
+    function startDrag(item) {
+      dragItem = item;
+      dragStarted = true;
+      suppressClick = true;
 
-      const target = document.elementFromPoint(
-        event.clientX,
-        event.clientY
-      );
+      item.classList.add("dragging");
 
+      if (navigator.vibrate) {
+        navigator.vibrate(35);
+      }
+    }
+
+    function reorderAtPosition(x, y) {
+      if (!dragItem) return;
+
+      const target = document.elementFromPoint(x, y);
       const targetItem = target?.closest(".quest-item");
+
+      if (!targetItem || targetItem === dragItem) return;
+
+      const rect = targetItem.getBoundingClientRect();
+      const insertAfter = y > rect.top + rect.height / 2;
+
+      if (insertAfter) {
+        if (targetItem.nextElementSibling !== dragItem) {
+          questList.insertBefore(
+            dragItem,
+            targetItem.nextElementSibling
+          );
+        }
+      } else {
+        if (targetItem.previousElementSibling !== dragItem) {
+          questList.insertBefore(dragItem, targetItem);
+        }
+      }
+    }
+
+    function finishDrag() {
+      clearPressTimer();
+
+      if (dragStarted) {
+        const newOrder = [];
+
+        questList.querySelectorAll(".quest-item").forEach(item => {
+          const task = getCurrentTasks().find(
+            task => task.id === item.dataset.taskId
+          );
+
+          if (task) newOrder.push(task);
+        });
+
+        dailyTasks[selectedDate] = newOrder;
+
+        saveTasks();
+      }
+
+      if (dragItem) {
+        dragItem.classList.remove("dragging");
+      }
 
       document.querySelectorAll(".quest-item").forEach(item => {
         item.classList.remove("drag-over");
       });
 
-      if (
-        targetItem &&
-        targetItem.dataset.taskId !== dragTaskId
-      ) {
-        targetItem.classList.add("drag-over");
+      dragItem = null;
+      pressedItem = null;
+      dragStarted = false;
 
-        const rect = targetItem.getBoundingClientRect();
-        const insertAfter =
-          event.clientY > rect.top + rect.height / 2;
-
-        const tasks = [...getCurrentTasks()];
-
-        const from = tasks.findIndex(
-          task => task.id === dragTaskId
-        );
-
-        const to = tasks.findIndex(
-          task => task.id === targetItem.dataset.taskId
-        );
-
-        if (from >= 0 && to >= 0 && from !== to) {
-          const [moved] = tasks.splice(from, 1);
-
-          let destination = tasks.findIndex(
-            task => task.id === targetItem.dataset.taskId
-          );
-
-          if (insertAfter) destination++;
-
-          tasks.splice(destination, 0, moved);
-
-          dailyTasks[selectedDate] = tasks;
-          saveTasks();
-          renderTasks();
-
-          const newItem = document.querySelector(
-            `[data-task-id="${dragTaskId}"]`
-          );
-
-          if (newItem) newItem.classList.add("dragging");
-        }
-      }
+      setTimeout(() => {
+        suppressClick = false;
+      }, 150);
     }
 
-    document.addEventListener("pointermove", event => {
-      if (!dragTaskId) return;
-      handlePointerMove(event);
-    });
+    function onPointerDown(event) {
+      if (event.target.closest(".status-button")) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
 
-    document.addEventListener("pointerup", () => {
-      if (dragStarted) {
-        clearDrag();
+      pressedItem = event.currentTarget;
+      startX = event.clientX;
+      startY = event.clientY;
 
-        setTimeout(() => {
-          suppressClick = false;
-        }, 100);
-      } else {
-        clearTimeout(pressTimer);
+      const item = pressedItem;
+
+      clearPressTimer();
+
+      pressTimer = setTimeout(() => {
+        startDrag(item);
+      }, LONG_PRESS_TIME);
+    }
+
+    function onPointerMove(event) {
+      if (!pressedItem) return;
+
+      if (!dragStarted) {
+        const distance = Math.hypot(
+          event.clientX - startX,
+          event.clientY - startY
+        );
+
+        if (distance > 12) {
+          clearPressTimer();
+          return;
+        }
+
+        return;
       }
-    });
 
-    document.addEventListener("pointercancel", clearDrag);
+      event.preventDefault();
+
+      reorderAtPosition(event.clientX, event.clientY);
+    }
 
     // 퀘스트 카드 표시
 
@@ -836,7 +810,6 @@
         oButton.type = "button";
         oButton.className = "status-button o-button";
         oButton.textContent = "O";
-        oButton.setAttribute("aria-label", "퀘스트 성공");
 
         oButton.addEventListener("click", event => {
           event.stopPropagation();
@@ -848,7 +821,6 @@
         xButton.type = "button";
         xButton.className = "status-button x-button";
         xButton.textContent = "X";
-        xButton.setAttribute("aria-label", "퀘스트 실패");
 
         xButton.addEventListener("click", event => {
           event.stopPropagation();
@@ -858,39 +830,23 @@
         actions.append(oButton, xButton);
         item.append(name, actions);
 
-        // 카드 누르면 수정 창 열기
+        // 짧게 누르면 수정
 
         item.addEventListener("click", () => {
-          if (suppressClick) return;
+          if (suppressClick || dragStarted) return;
+
           openEditModal(task.id);
         });
 
-        // 길게 누르면 드래그 시작
+        // 길게 누르면 드래그 준비
 
-        item.addEventListener("pointerdown", event => {
-          if (event.target.closest("button")) return;
-          if (event.pointerType === "mouse" && event.button !== 0) return;
+        item.addEventListener("pointerdown", onPointerDown);
 
-          pointerStartX = event.clientX;
-          pointerStartY = event.clientY;
+        item.addEventListener("pointermove", onPointerMove);
 
-          pressTimer = setTimeout(() => {
-            startDrag(task.id);
-          }, 400);
-        });
+        item.addEventListener("pointerup", finishDrag);
 
-        item.addEventListener("pointermove", event => {
-          if (dragStarted) return;
-
-          const distance = Math.hypot(
-            event.clientX - pointerStartX,
-            event.clientY - pointerStartY
-          );
-
-          if (distance > 12) {
-            clearTimeout(pressTimer);
-          }
-        });
+        item.addEventListener("pointercancel", finishDrag);
 
         item.addEventListener("contextmenu", event => {
           event.preventDefault();
@@ -900,7 +856,7 @@
       });
     }
 
-    // 전체 화면 갱신
+    // 전체 화면
 
     function render() {
       renderDate();
@@ -949,8 +905,6 @@
         closeEditModal();
       }
     });
-
-    // 최초 실행
 
     render();
 
