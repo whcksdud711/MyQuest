@@ -85,9 +85,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       min-height: 88px;
-      padding: 18px 20px;
+      padding: 18px 18px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
@@ -95,7 +95,7 @@
       transition: opacity 0.15s ease, transform 0.15s ease;
       user-select: none;
       cursor: pointer;
-      touch-action: pan-y;
+      touch-action: none;
     }
 
     .quest-name {
@@ -109,26 +109,62 @@
       line-height: 1.4;
     }
 
+    .quest-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+    }
+
+    .record-button,
+    .timer-button {
+      min-width: 48px;
+      height: 38px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .record-button {
+      background: #eeeaff;
+      color: #7565e8;
+    }
+
+    .timer-button {
+      background: #eeeaff;
+      color: #7565e8;
+    }
+
+    .timer-button.running {
+      background: #fae8e8;
+      color: #c34c4c;
+    }
+
     .quest-target {
       flex: none;
-      max-width: 42%;
-      font-size: 13px;
+      min-width: 100px;
+      max-width: 40%;
+      font-size: 12px;
       font-weight: 650;
       color: #89869b;
       text-align: right;
-      line-height: 1.4;
+      line-height: 1.7;
       pointer-events: none;
       overflow-wrap: anywhere;
+    }
+
+    .quest-target .actual {
+      color: #7565e8;
+      font-weight: 750;
     }
 
     .quest-item.dragging {
       opacity: 0.45;
       transform: scale(0.98);
-    }
-
-    .quest-item.drag-over {
-      outline: 2px dashed #7565e8;
-      outline-offset: 3px;
     }
 
     /* 퀘스트 추가 버튼 */
@@ -195,7 +231,7 @@
 
     .choice-button {
       width: 100%;
-      min-height: 65px;
+      min-height: 60px;
       padding: 15px;
       margin-bottom: 12px;
       border: 1.5px solid #e8e5f1;
@@ -318,11 +354,25 @@
       }
 
       .quest-name {
-        font-size: 16px;
+        font-size: 15px;
       }
 
       .quest-target {
-        font-size: 12px;
+        min-width: 88px;
+        font-size: 11px;
+      }
+
+      .record-button,
+      .timer-button {
+        min-width: 42px;
+        padding: 0 6px;
+        font-size: 11px;
+      }
+
+      .quest-item {
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 7px;
       }
     }
   </style>
@@ -524,6 +574,8 @@
 
     const STORAGE_KEY = "myquest_daily_tasks_v2";
 
+    // 날짜 키 만들기
+
     function getDateKey(date) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -591,11 +643,17 @@
               Date.now().toString() +
               Math.random().toString(36).slice(2)
             ),
+
             name: task.name || "",
             type: task.type || "legacy",
             time: task.time || "00:00",
+
             hours: Number(task.hours) || 0,
-            minutes: Number(task.minutes) || 0
+            minutes: Number(task.minutes) || 0,
+
+            recordedTime: task.recordedTime || "",
+            elapsedMs: Number(task.elapsedMs) || 0,
+            runningSince: Number(task.runningSince) || null
           }));
         });
 
@@ -630,8 +688,13 @@
       const date = new Date(selectedDate + "T12:00:00");
 
       const weekdays = [
-        "일요일", "월요일", "화요일",
-        "수요일", "목요일", "금요일", "토요일"
+        "일요일",
+        "월요일",
+        "화요일",
+        "수요일",
+        "목요일",
+        "금요일",
+        "토요일"
       ];
 
       dateText.textContent =
@@ -689,7 +752,7 @@
       }
     });
 
-    // 새 퀘스트 설정 화면
+    // 새 퀘스트 입력 화면
 
     function openNewTaskForm(type) {
       editingTaskId = null;
@@ -790,7 +853,12 @@
         dailyTasks[selectedDate].push({
           id: Date.now().toString() +
             Math.random().toString(36).slice(2),
-          ...taskData
+
+          ...taskData,
+
+          recordedTime: "",
+          elapsedMs: 0,
+          runningSince: null
         });
       }
 
@@ -850,21 +918,112 @@
       render();
     });
 
-    // 카드 목표 표시
+    // 목표 표시
 
     function getTargetText(task) {
       if (task.type === "time") {
-        return `${task.time || "00:00"} 이전`;
+        return `목표 ${task.time || "00:00"} 이전`;
       }
 
       if (task.type === "duration") {
         const hours = Number(task.hours) || 0;
         const minutes = Number(task.minutes) || 0;
 
-        return `${hours}시간 ${minutes}분 이상`;
+        return `목표 ${hours}시간 ${minutes}분 이상`;
       }
 
       return "";
+    }
+
+    // 실제 시각 표시
+
+    function formatClock(date) {
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+
+      return `${hours}:${minutes}`;
+    }
+
+    // 실제 누적 시간 표시
+
+    function formatElapsed(ms) {
+      const totalMinutes = Math.floor(ms / 60000);
+
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+
+      return `${hours}시간 ${minutes}분`;
+    }
+
+    // 현재 누적 시간 계산
+
+    function getElapsed(task) {
+      let elapsed = Number(task.elapsedMs) || 0;
+
+      if (task.runningSince) {
+        elapsed += Math.max(0, Date.now() - task.runningSince);
+      }
+
+      return elapsed;
+    }
+
+    // 목표 시각 기록
+
+    function recordActualTime(id) {
+      const task = getCurrentTasks().find(
+        task => task.id === id
+      );
+
+      if (!task) return;
+
+      task.recordedTime = formatClock(new Date());
+
+      saveTasks();
+      renderTasks();
+    }
+
+    // 목표 시간 재생 / 일시정지
+
+    function toggleTimer(id) {
+      const task = getCurrentTasks().find(
+        task => task.id === id
+      );
+
+      if (!task) return;
+
+      if (task.runningSince) {
+        // 일시정지
+        task.elapsedMs = getElapsed(task);
+        task.runningSince = null;
+
+      } else {
+        // 재생 또는 이어서 재생
+        task.runningSince = Date.now();
+      }
+
+      saveTasks();
+      renderTasks();
+    }
+
+    // 실제 시간 표시 갱신
+
+    function updateActualDisplays() {
+      document.querySelectorAll(".quest-item").forEach(item => {
+        const id = item.dataset.taskId;
+
+        const task = getCurrentTasks().find(
+          task => task.id === id
+        );
+
+        if (!task || task.type !== "duration") return;
+
+        const actual = item.querySelector(".actual");
+
+        if (actual) {
+          actual.textContent =
+            `실제 ${formatElapsed(getElapsed(task))}`;
+        }
+      });
     }
 
     // 드래그 정렬
@@ -885,6 +1044,8 @@
     }
 
     function startDrag(item) {
+      if (!item) return;
+
       dragItem = item;
       dragStarted = true;
       suppressClick = true;
@@ -932,7 +1093,9 @@
             task => task.id === item.dataset.taskId
           );
 
-          if (task) newOrder.push(task);
+          if (task) {
+            newOrder.push(task);
+          }
         });
 
         dailyTasks[selectedDate] = newOrder;
@@ -942,10 +1105,6 @@
       if (dragItem) {
         dragItem.classList.remove("dragging");
       }
-
-      document.querySelectorAll(".quest-item").forEach(item => {
-        item.classList.remove("drag-over");
-      });
 
       dragItem = null;
       pressedItem = null;
@@ -957,7 +1116,11 @@
     }
 
     function onPointerDown(event) {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target.closest("button")) return;
+
+      if (event.pointerType === "mouse" && event.button !== 0) {
+        return;
+      }
 
       pressedItem = event.currentTarget;
 
@@ -965,6 +1128,10 @@
       startY = event.clientY;
 
       clearPressTimer();
+
+      try {
+        pressedItem.setPointerCapture(event.pointerId);
+      } catch (error) {}
 
       pressTimer = setTimeout(() => {
         startDrag(pressedItem);
@@ -988,14 +1155,23 @@
       }
 
       event.preventDefault();
+
       reorderAtPosition(event.clientX, event.clientY);
     }
 
-    function onPointerUp() {
+    function onPointerUp(event) {
+      const item = event.currentTarget;
+
+      try {
+        if (item.hasPointerCapture(event.pointerId)) {
+          item.releasePointerCapture(event.pointerId);
+        }
+      } catch (error) {}
+
       finishDrag();
     }
 
-    // 퀘스트 화면 표시
+    // 퀘스트 카드 표시
 
     function renderTasks() {
       questList.replaceChildren();
@@ -1018,22 +1194,99 @@
         item.className = "quest-item";
         item.dataset.taskId = task.id;
 
+        // 퀘스트 이름
+
         const name = document.createElement("div");
 
         name.className = "quest-name";
         name.textContent = task.name;
 
+        // 버튼 영역
+
+        const actions = document.createElement("div");
+
+        actions.className = "quest-actions";
+
+        // 목표 시각 퀘스트 기록 버튼
+
+        if (task.type === "time") {
+          const recordButton = document.createElement("button");
+
+          recordButton.className = "record-button";
+          recordButton.textContent = "기록";
+          recordButton.type = "button";
+
+          recordButton.addEventListener("click", event => {
+            event.stopPropagation();
+            recordActualTime(task.id);
+          });
+
+          actions.appendChild(recordButton);
+        }
+
+        // 목표 시간 퀘스트 재생 버튼
+
+        if (task.type === "duration") {
+          const timerButton = document.createElement("button");
+
+          timerButton.className =
+            "timer-button" +
+            (task.runningSince ? " running" : "");
+
+          timerButton.textContent =
+            task.runningSince ? "일시정지" : "재생";
+
+          timerButton.type = "button";
+
+          timerButton.addEventListener("click", event => {
+            event.stopPropagation();
+            toggleTimer(task.id);
+          });
+
+          actions.appendChild(timerButton);
+        }
+
+        // 목표 / 실제 기록
+
         const target = document.createElement("div");
 
         target.className = "quest-target";
-        target.textContent = getTargetText(task);
 
-        item.append(name, target);
+        const targetLine = document.createElement("div");
+
+        targetLine.textContent = getTargetText(task);
+
+        const actualLine = document.createElement("div");
+
+        actualLine.className = "actual";
+
+        if (task.type === "time") {
+          actualLine.textContent =
+            task.recordedTime
+              ? `실제 ${task.recordedTime}`
+              : "실제 --:--";
+
+        } else if (task.type === "duration") {
+          actualLine.textContent =
+            `실제 ${formatElapsed(getElapsed(task))}`;
+
+        } else {
+          actualLine.textContent = "";
+        }
+
+        target.append(targetLine, actualLine);
+
+        item.append(name, actions, target);
+
+        // 카드 클릭: 수정
 
         item.addEventListener("click", () => {
           if (suppressClick || dragStarted) return;
+
           openEditModal(task.id);
         });
+
+        // 드래그 이벤트
 
         item.addEventListener("pointerdown", onPointerDown);
         item.addEventListener("pointermove", onPointerMove);
@@ -1048,7 +1301,7 @@
       });
     }
 
-    // 전체 화면
+    // 전체 화면 갱신
 
     function render() {
       renderDate();
@@ -1063,13 +1316,16 @@
     const app = document.getElementById("app");
 
     app.addEventListener("touchstart", event => {
+      if (modalOverlay.classList.contains("show")) return;
       if (event.touches.length !== 1) return;
 
       touchStartX = event.touches[0].clientX;
       touchStartY = event.touches[0].clientY;
+
     }, { passive: true });
 
     app.addEventListener("touchend", event => {
+      if (modalOverlay.classList.contains("show")) return;
       if (event.changedTouches.length !== 1) return;
 
       const endX = event.changedTouches[0].clientX;
@@ -1088,6 +1344,7 @@
           changeDate(-1);
         }
       }
+
     }, { passive: true });
 
     // ESC 키
@@ -1101,6 +1358,12 @@
     // 최초 실행
 
     render();
+
+    // 실제 시간 1초마다 갱신
+
+    setInterval(() => {
+      updateActualDisplays();
+    }, 1000);
 
   </script>
 
