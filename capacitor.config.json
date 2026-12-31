@@ -2,5 +2,9 @@
 {
   "appId": "com.myquest.app",
   "appName": "MyQuest",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "https://whcksdud711.github.io/MyQuest/",
+    "cleartext": false
+  }
 }
