@@ -33,7 +33,7 @@
       max-width: 480px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 55px 18px 110px;
+      padding: 55px 18px 130px;
       padding-top: calc(55px + env(safe-area-inset-top));
     }
 
@@ -85,56 +85,145 @@
     .quest-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 17px 15px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(30,30,60,0.035);
+      transition: background-color 0.2s ease;
     }
 
-    .quest-checkbox {
-      flex: none;
-      width: 22px;
-      height: 22px;
-      accent-color: #7565e8;
+    .quest-item.status-o {
+      background: #e5f4e8;
     }
 
-    .quest-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .quest-time {
-      color: #7565e8;
-      font-size: 12px;
-      font-weight: 750;
-      margin-bottom: 5px;
+    .quest-item.status-x {
+      background: #fae8e8;
     }
 
     .quest-name {
+      flex: 1;
+      min-width: 0;
       font-size: 15px;
       font-weight: 650;
       overflow-wrap: anywhere;
+      text-align: left;
     }
 
-    .quest-item.done .quest-name {
-      color: #aaaabb;
-      text-decoration: line-through;
+    .quest-item.status-o .quest-name {
+      color: #267b42;
     }
 
-    .quest-item.done .quest-time {
-      color: #aaaabb;
+    .quest-item.status-x .quest-name {
+      color: #b34d4d;
     }
 
-    .delete-button {
+    /* O / X 버튼 */
+
+    .quest-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .status-button {
+      width: 38px;
+      height: 38px;
       border: none;
-      background: #f5f4fa;
-      color: #9995ad;
-      padding: 9px 11px;
-      border-radius: 9px;
-      font-size: 12px;
+      border-radius: 11px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
     }
+
+    .status-button:active {
+      transform: scale(0.9);
+    }
+
+    .o-button {
+      background: #e5f4e8;
+      color: #25834a;
+    }
+
+    .x-button {
+      background: #fae8e8;
+      color: #c34c4c;
+    }
+
+    .quest-item.status-o .o-button {
+      background: #bfe6c8;
+    }
+
+    .quest-item.status-x .x-button {
+      background: #f2caca;
+    }
+
+    /* 퀘스트 입력 영역 */
+
+    .input-area {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 12px 18px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      background: #f7f7fb;
+      z-index: 5;
+    }
+
+    .input-inner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      max-width: 444px;
+      margin: 0 auto;
+      padding: 7px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(30,30,60,0.07);
+    }
+
+    .quest-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #24243a;
+      font-size: 15px;
+    }
+
+    .quest-input::placeholder {
+      color: #aaa8b7;
+    }
+
+    .add-button {
+      width: 46px;
+      height: 44px;
+      flex: none;
+      border: none;
+      border-radius: 12px;
+      background: #7565e8;
+      color: white;
+      font-size: 27px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .add-button:active {
+      transform: scale(0.94);
+    }
+
+    /* 퀘스트 없음 */
 
     .empty {
       text-align: center;
@@ -142,127 +231,6 @@
       padding: 65px 15px;
       font-size: 14px;
       line-height: 1.7;
-    }
-
-    /* 날짜 이동 안내 */
-
-    .swipe-hint {
-      position: fixed;
-      bottom: calc(25px + env(safe-area-inset-bottom));
-      left: 0;
-      width: 100%;
-      text-align: center;
-      color: #aaa8b7;
-      font-size: 12px;
-      pointer-events: none;
-    }
-
-    /* 퀘스트 추가 버튼 제거 */
-
-    .add-floating {
-      display: none;
-    }
-
-    /* 모달 배경 */
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(25,24,40,0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 10;
-    }
-
-    .modal-overlay.show {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 390px;
-      background: white;
-      border-radius: 24px;
-      padding: 25px 22px;
-      box-shadow: 0 15px 50px rgba(0,0,0,0.15);
-    }
-
-    .modal-title {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .modal-description {
-      font-size: 13px;
-      color: #9997a7;
-      margin-bottom: 25px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 750;
-      margin-bottom: 9px;
-    }
-
-    .form-input {
-      width: 100%;
-      height: 52px;
-      padding: 0 14px;
-      border: 1.5px solid #e5e2ef;
-      border-radius: 13px;
-      font-size: 15px;
-      color: #24243a;
-      background: white;
-      outline: none;
-    }
-
-    .form-input:focus {
-      border-color: #7565e8;
-    }
-
-    .modal-buttons {
-      display: flex;
-      gap: 10px;
-      margin-top: 25px;
-    }
-
-    .cancel-button,
-    .save-button {
-      flex: 1;
-      height: 50px;
-      border: none;
-      border-radius: 13px;
-      font-size: 15px;
-      font-weight: 750;
-      cursor: pointer;
-    }
-
-    .cancel-button {
-      background: #f3f2f7;
-      color: #77758c;
-    }
-
-    .save-button {
-      background: #7565e8;
-      color: white;
-    }
-
-    @media (max-width: 380px) {
-      .date {
-        font-size: 25px;
-      }
-
-      .weekday {
-        font-size: 15px;
-      }
     }
   </style>
 </head>
@@ -284,82 +252,31 @@
 
   </main>
 
-  <!-- 퀘스트 추가 버튼 숨김 -->
-  <button
-    class="add-floating"
-    id="openModalButton"
-    aria-label="퀘스트 추가"
-  >+</button>
+  <!-- 하단 퀘스트 입력창 -->
 
-  <div class="swipe-hint">
-    좌우로 스와이프하여 날짜 이동
-  </div>
+  <form class="input-area" id="questForm">
 
-  <!-- 퀘스트 생성 모달 -->
-  <div class="modal-overlay" id="modalOverlay">
+    <div class="input-inner">
 
-    <div class="modal">
+      <input
+        class="quest-input"
+        id="questInput"
+        type="text"
+        placeholder="새로운 퀘스트 입력..."
+        maxlength="100"
+        autocomplete="off"
+        required
+      >
 
-      <div class="modal-title">새로운 퀘스트</div>
-
-      <div class="modal-description">
-        오늘의 목표를 설정해 보세요.
-      </div>
-
-      <form id="questForm">
-
-        <div class="form-group">
-          <label class="form-label" for="questName">
-            퀘스트 이름
-          </label>
-
-          <input
-            class="form-input"
-            id="questName"
-            type="text"
-            placeholder="예: 영어 공부하기"
-            maxlength="100"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="questTime">
-            목표 시각
-          </label>
-
-          <input
-            class="form-input"
-            id="questTime"
-            type="time"
-            required
-          >
-        </div>
-
-        <div class="modal-buttons">
-
-          <button
-            type="button"
-            class="cancel-button"
-            id="cancelButton"
-          >
-            취소
-          </button>
-
-          <button
-            type="submit"
-            class="save-button"
-          >
-            퀘스트 만들기
-          </button>
-
-        </div>
-
-      </form>
+      <button
+        class="add-button"
+        type="submit"
+        aria-label="퀘스트 추가"
+      >+</button>
 
     </div>
 
-  </div>
+  </form>
 
   <script>
 
@@ -385,13 +302,11 @@
 
     const questList = document.getElementById("questList");
 
-    const modalOverlay = document.getElementById("modalOverlay");
     const questForm = document.getElementById("questForm");
-
-    const questName = document.getElementById("questName");
-    const questTime = document.getElementById("questTime");
+    const questInput = document.getElementById("questInput");
 
     // 데이터 불러오기
+
     function loadTasks() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -405,6 +320,26 @@
           typeof parsed === "object" &&
           !Array.isArray(parsed)
         ) {
+          // 기존 데이터 형식도 최대한 유지
+          Object.keys(parsed).forEach(date => {
+            if (!Array.isArray(parsed[date])) {
+              parsed[date] = [];
+              return;
+            }
+
+            parsed[date] = parsed[date].map(task => ({
+              id: task.id || (
+                Date.now().toString() +
+                Math.random().toString(36).slice(2)
+              ),
+              name: task.name || "",
+              status:
+                task.status === "o" || task.status === "x"
+                  ? task.status
+                  : (task.done ? "o" : "")
+            }));
+          });
+
           return parsed;
         }
 
@@ -417,6 +352,7 @@
     }
 
     // 데이터 저장
+
     function saveTasks() {
       try {
         localStorage.setItem(
@@ -429,11 +365,13 @@
     }
 
     // 현재 날짜의 퀘스트
+
     function getCurrentTasks() {
       return dailyTasks[selectedDate] || [];
     }
 
     // 날짜 표시
+
     function renderDate() {
       const date = new Date(selectedDate + "T12:00:00");
 
@@ -458,6 +396,7 @@
     }
 
     // 날짜 변경
+
     function changeDate(amount) {
       const date = new Date(selectedDate + "T12:00:00");
 
@@ -468,42 +407,14 @@
       render();
     }
 
-    // 시각 표시
-    function formatTime(time) {
-      const [hour, minute] = time.split(":").map(Number);
+    // 퀘스트 추가
 
-      const period = hour < 12 ? "오전" : "오후";
-      const displayHour = hour % 12 || 12;
-
-      return `${period} ${displayHour}:${String(minute).padStart(2, "0")}`;
-    }
-
-    // 모달 열기
-    function openModal() {
-      questForm.reset();
-
-      modalOverlay.classList.add("show");
-
-      setTimeout(() => questName.focus(), 100);
-    }
-
-    // 모달 닫기
-    function closeModal() {
-      modalOverlay.classList.remove("show");
-      questForm.reset();
-    }
-
-    // 퀘스트 생성
     questForm.addEventListener("submit", event => {
       event.preventDefault();
 
-      const name = questName.value.trim();
-      const time = questTime.value;
+      const name = questInput.value.trim();
 
-      if (!name || !time) {
-        alert("퀘스트 이름과 목표 시각을 입력해 주세요.");
-        return;
-      }
+      if (!name) return;
 
       if (!dailyTasks[selectedDate]) {
         dailyTasks[selectedDate] = [];
@@ -513,52 +424,47 @@
         id: Date.now().toString() +
           Math.random().toString(36).slice(2),
         name: name,
-        time: time,
-        done: false
+        status: ""
       });
 
       saveTasks();
-      closeModal();
+
+      questInput.value = "";
+
       render();
+
+      questInput.focus();
     });
 
-    // 퀘스트 완료
-    function toggleTask(id) {
+    // O / X 상태 변경
+
+    function setTaskStatus(id, status) {
       dailyTasks[selectedDate] = getCurrentTasks().map(task =>
         task.id === id
-          ? { ...task, done: !task.done }
+          ? {
+              ...task,
+              status: task.status === status ? "" : status
+            }
           : task
       );
 
       saveTasks();
+
       render();
     }
 
-    // 퀘스트 삭제
-    function deleteTask(id) {
-      dailyTasks[selectedDate] =
-        getCurrentTasks().filter(task => task.id !== id);
+    // 퀘스트 화면 표시
 
-      saveTasks();
-      render();
-    }
-
-    // 화면 갱신
     function renderTasks() {
       questList.replaceChildren();
 
       const tasks = [...getCurrentTasks()];
 
-      tasks.sort((a, b) =>
-        a.time.localeCompare(b.time)
-      );
-
       if (tasks.length === 0) {
         const empty = document.createElement("div");
 
         empty.className = "empty";
-        empty.textContent =
-          "아직 등록된 퀘스트가 없어요.";
+        empty.textContent = "아직 등록된 퀘스트가 없어요.";
 
         questList.appendChild(empty);
         return;
@@ -568,85 +474,74 @@
 
         const item = document.createElement("div");
 
-        item.className =
-          "quest-item" + (task.done ? " done" : "");
+        item.className = "quest-item";
 
-        const checkbox = document.createElement("input");
+        if (task.status === "o") {
+          item.classList.add("status-o");
+        }
 
-        checkbox.type = "checkbox";
-        checkbox.className = "quest-checkbox";
-        checkbox.checked = task.done;
-        checkbox.setAttribute("aria-label", task.name);
+        if (task.status === "x") {
+          item.classList.add("status-x");
+        }
 
-        checkbox.addEventListener("change", () => {
-          toggleTask(task.id);
-        });
-
-        const content = document.createElement("div");
-
-        content.className = "quest-content";
-
-        const time = document.createElement("div");
-
-        time.className = "quest-time";
-        time.textContent = formatTime(task.time);
+        // 퀘스트 이름
 
         const name = document.createElement("div");
 
         name.className = "quest-name";
         name.textContent = task.name;
 
-        content.append(time, name);
+        // O / X 버튼 영역
 
-        const deleteButton = document.createElement("button");
+        const actions = document.createElement("div");
 
-        deleteButton.className = "delete-button";
-        deleteButton.textContent = "삭제";
+        actions.className = "quest-actions";
 
-        deleteButton.addEventListener("click", () => {
-          deleteTask(task.id);
+        const oButton = document.createElement("button");
+
+        oButton.type = "button";
+        oButton.className = "status-button o-button";
+        oButton.textContent = "O";
+        oButton.setAttribute("aria-label", "퀘스트 성공");
+
+        oButton.addEventListener("click", () => {
+          setTaskStatus(task.id, "o");
         });
 
-        item.append(checkbox, content, deleteButton);
+        const xButton = document.createElement("button");
+
+        xButton.type = "button";
+        xButton.className = "status-button x-button";
+        xButton.textContent = "X";
+        xButton.setAttribute("aria-label", "퀘스트 실패");
+
+        xButton.addEventListener("click", () => {
+          setTaskStatus(task.id, "x");
+        });
+
+        actions.append(oButton, xButton);
+
+        item.append(name, actions);
 
         questList.appendChild(item);
       });
     }
+
+    // 전체 화면 갱신
 
     function render() {
       renderDate();
       renderTasks();
     }
 
-    // 버튼 이벤트
-    document.getElementById("openModalButton")
-      .addEventListener("click", openModal);
-
-    document.getElementById("cancelButton")
-      .addEventListener("click", closeModal);
-
-    // 모달 바깥쪽 누르면 닫기
-    modalOverlay.addEventListener("click", event => {
-      if (event.target === modalOverlay) {
-        closeModal();
-      }
-    });
-
-    // ESC 키로 닫기
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeModal();
-      }
-    });
-
     // 날짜 스와이프
+
     let touchStartX = 0;
     let touchStartY = 0;
 
     const app = document.getElementById("app");
 
     app.addEventListener("touchstart", event => {
-      if (modalOverlay.classList.contains("show")) return;
       if (event.touches.length !== 1) return;
 
       touchStartX = event.touches[0].clientX;
@@ -655,7 +550,6 @@
     }, { passive: true });
 
     app.addEventListener("touchend", event => {
-      if (modalOverlay.classList.contains("show")) return;
       if (event.changedTouches.length !== 1) return;
 
       const endX = event.changedTouches[0].clientX;
@@ -678,6 +572,7 @@
     }, { passive: true });
 
     // 최초 실행
+
     render();
 
   </script>
