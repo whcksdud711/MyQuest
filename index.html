@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f7f7fb">
-
   <title>MyQuest</title>
   <link rel="manifest" href="./manifest.json">
 
@@ -86,12 +85,16 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-height: 72px;
       padding: 17px 15px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(30,30,60,0.035);
-      transition: background-color 0.2s ease;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: pointer;
     }
 
     .quest-item.status-o {
@@ -124,41 +127,44 @@
     .quest-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       flex: none;
     }
 
     .status-button {
-      width: 38px;
+      width: 30px;
       height: 38px;
+      padding: 0;
       border: none;
-      border-radius: 11px;
-      font-size: 17px;
+      border-radius: 0;
+      background: transparent;
+      font-size: 18px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .status-button:active {
-      transform: scale(0.9);
     }
 
     .o-button {
-      background: #e5f4e8;
       color: #25834a;
     }
 
     .x-button {
-      background: #fae8e8;
       color: #c34c4c;
     }
 
-    .quest-item.status-o .o-button {
-      background: #bfe6c8;
+    .status-button:active {
+      transform: scale(0.88);
     }
 
-    .quest-item.status-x .x-button {
-      background: #f2caca;
+    /* 드래그 */
+
+    .quest-item.dragging {
+      opacity: 0.4;
+      transform: scale(0.98);
+    }
+
+    .quest-item.drag-over {
+      outline: 2px dashed #7565e8;
+      outline-offset: 3px;
     }
 
     /* 퀘스트 입력 영역 */
@@ -212,15 +218,10 @@
       background: #7565e8;
       color: white;
       font-size: 27px;
-      font-weight: 400;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-    }
-
-    .add-button:active {
-      transform: scale(0.94);
     }
 
     /* 퀘스트 없음 */
@@ -230,7 +231,98 @@
       color: #aaa8b7;
       padding: 65px 15px;
       font-size: 14px;
-      line-height: 1.7;
+    }
+
+    /* 수정 모달 */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25,24,40,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: white;
+      border-radius: 24px;
+      padding: 25px 22px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-description {
+      font-size: 13px;
+      color: #9997a7;
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+      margin-bottom: 9px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      border: 1.5px solid #e5e2ef;
+      border-radius: 13px;
+      font-size: 15px;
+      color: #24243a;
+      background: white;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: #7565e8;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .delete-button {
+      background: #fae8e8;
+      color: #c34c4c;
+    }
+
+    .cancel-button {
+      background: #f3f2f7;
+      color: #77758c;
+    }
+
+    .save-button {
+      background: #7565e8;
+      color: white;
     }
   </style>
 </head>
@@ -252,10 +344,9 @@
 
   </main>
 
-  <!-- 하단 퀘스트 입력창 -->
+  <!-- 하단 퀘스트 입력 -->
 
   <form class="input-area" id="questForm">
-
     <div class="input-inner">
 
       <input
@@ -268,15 +359,69 @@
         required
       >
 
-      <button
-        class="add-button"
-        type="submit"
-        aria-label="퀘스트 추가"
-      >+</button>
+      <button class="add-button" type="submit">+</button>
+
+    </div>
+  </form>
+
+  <!-- 퀘스트 수정 모달 -->
+
+  <div class="modal-overlay" id="modalOverlay">
+
+    <div class="modal">
+
+      <div class="modal-title">퀘스트 수정</div>
+
+      <div class="modal-description">
+        퀘스트 이름을 수정하거나 삭제할 수 있어요.
+      </div>
+
+      <form id="editForm">
+
+        <label class="form-label" for="editName">
+          퀘스트 이름
+        </label>
+
+        <input
+          class="form-input"
+          id="editName"
+          type="text"
+          maxlength="100"
+          required
+        >
+
+        <div class="modal-buttons">
+
+          <button
+            type="button"
+            class="delete-button"
+            id="deleteTaskButton"
+          >
+            삭제
+          </button>
+
+          <button
+            type="button"
+            class="cancel-button"
+            id="cancelEditButton"
+          >
+            취소
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+          >
+            저장
+          </button>
+
+        </div>
+
+      </form>
 
     </div>
 
-  </form>
+  </div>
 
   <script>
 
@@ -293,8 +438,8 @@
     const today = getDateKey(new Date());
 
     let selectedDate = today;
-
     let dailyTasks = loadTasks();
+    let editingTaskId = null;
 
     const dateText = document.getElementById("dateText");
     const weekdayText = document.getElementById("weekdayText");
@@ -304,6 +449,10 @@
 
     const questForm = document.getElementById("questForm");
     const questInput = document.getElementById("questInput");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const editForm = document.getElementById("editForm");
+    const editName = document.getElementById("editName");
 
     // 데이터 불러오기
 
@@ -316,34 +465,33 @@
         const parsed = JSON.parse(saved);
 
         if (
-          parsed &&
-          typeof parsed === "object" &&
-          !Array.isArray(parsed)
+          !parsed ||
+          typeof parsed !== "object" ||
+          Array.isArray(parsed)
         ) {
-          // 기존 데이터 형식도 최대한 유지
-          Object.keys(parsed).forEach(date => {
-            if (!Array.isArray(parsed[date])) {
-              parsed[date] = [];
-              return;
-            }
-
-            parsed[date] = parsed[date].map(task => ({
-              id: task.id || (
-                Date.now().toString() +
-                Math.random().toString(36).slice(2)
-              ),
-              name: task.name || "",
-              status:
-                task.status === "o" || task.status === "x"
-                  ? task.status
-                  : (task.done ? "o" : "")
-            }));
-          });
-
-          return parsed;
+          return {};
         }
 
-        return {};
+        Object.keys(parsed).forEach(date => {
+          if (!Array.isArray(parsed[date])) {
+            parsed[date] = [];
+            return;
+          }
+
+          parsed[date] = parsed[date].map(task => ({
+            id: task.id || (
+              Date.now().toString() +
+              Math.random().toString(36).slice(2)
+            ),
+            name: task.name || "",
+            status:
+              task.status === "o" || task.status === "x"
+                ? task.status
+                : (task.done ? "o" : "")
+          }));
+        });
+
+        return parsed;
 
       } catch (error) {
         console.error("데이터 불러오기 오류:", error);
@@ -364,8 +512,6 @@
       }
     }
 
-    // 현재 날짜의 퀘스트
-
     function getCurrentTasks() {
       return dailyTasks[selectedDate] || [];
     }
@@ -376,26 +522,20 @@
       const date = new Date(selectedDate + "T12:00:00");
 
       const weekdays = [
-        "일요일",
-        "월요일",
-        "화요일",
-        "수요일",
-        "목요일",
-        "금요일",
-        "토요일"
+        "일요일", "월요일", "화요일",
+        "수요일", "목요일", "금요일", "토요일"
       ];
 
       dateText.textContent =
         `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
 
-      weekdayText.textContent =
-        weekdays[date.getDay()];
+      weekdayText.textContent = weekdays[date.getDay()];
 
       todayLabel.style.display =
         selectedDate === today ? "inline-block" : "none";
     }
 
-    // 날짜 변경
+    // 날짜 이동
 
     function changeDate(amount) {
       const date = new Date(selectedDate + "T12:00:00");
@@ -423,7 +563,7 @@
       dailyTasks[selectedDate].push({
         id: Date.now().toString() +
           Math.random().toString(36).slice(2),
-        name: name,
+        name,
         status: ""
       });
 
@@ -432,11 +572,10 @@
       questInput.value = "";
 
       render();
-
       questInput.focus();
     });
 
-    // O / X 상태 변경
+    // O / X 변경
 
     function setTaskStatus(id, status) {
       dailyTasks[selectedDate] = getCurrentTasks().map(task =>
@@ -449,16 +588,215 @@
       );
 
       saveTasks();
-
       render();
     }
 
-    // 퀘스트 화면 표시
+    // 퀘스트 수정 창 열기
+
+    function openEditModal(id) {
+      const task = getCurrentTasks().find(task => task.id === id);
+
+      if (!task) return;
+
+      editingTaskId = id;
+      editName.value = task.name;
+
+      modalOverlay.classList.add("show");
+
+      setTimeout(() => editName.focus(), 100);
+    }
+
+    // 수정 창 닫기
+
+    function closeEditModal() {
+      modalOverlay.classList.remove("show");
+      editingTaskId = null;
+      editForm.reset();
+    }
+
+    document.getElementById("cancelEditButton")
+      .addEventListener("click", closeEditModal);
+
+    modalOverlay.addEventListener("click", event => {
+      if (event.target === modalOverlay) {
+        closeEditModal();
+      }
+    });
+
+    // 퀘스트 이름 저장
+
+    editForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = editName.value.trim();
+
+      if (!name || !editingTaskId) return;
+
+      dailyTasks[selectedDate] = getCurrentTasks().map(task =>
+        task.id === editingTaskId
+          ? { ...task, name }
+          : task
+      );
+
+      saveTasks();
+      closeEditModal();
+      render();
+    });
+
+    // 퀘스트 삭제
+
+    document.getElementById("deleteTaskButton")
+      .addEventListener("click", () => {
+        if (!editingTaskId) return;
+
+        dailyTasks[selectedDate] =
+          getCurrentTasks().filter(
+            task => task.id !== editingTaskId
+          );
+
+        saveTasks();
+        closeEditModal();
+        render();
+      });
+
+    // 드래그 상태
+
+    let pressTimer = null;
+    let dragTaskId = null;
+    let dragStarted = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let suppressClick = false;
+
+    function clearDrag() {
+      clearTimeout(pressTimer);
+
+      document.querySelectorAll(".quest-item").forEach(item => {
+        item.classList.remove("dragging", "drag-over");
+      });
+
+      dragTaskId = null;
+      dragStarted = false;
+    }
+
+    function moveTask(sourceId, targetId) {
+      if (sourceId === targetId) return;
+
+      const tasks = [...getCurrentTasks()];
+
+      const from = tasks.findIndex(task => task.id === sourceId);
+      const to = tasks.findIndex(task => task.id === targetId);
+
+      if (from < 0 || to < 0) return;
+
+      const [moved] = tasks.splice(from, 1);
+      tasks.splice(to, 0, moved);
+
+      dailyTasks[selectedDate] = tasks;
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function startDrag(id) {
+      dragTaskId = id;
+      dragStarted = true;
+      suppressClick = true;
+
+      const item = document.querySelector(
+        `[data-task-id="${id}"]`
+      );
+
+      if (item) item.classList.add("dragging");
+
+      if (navigator.vibrate) {
+        navigator.vibrate(30);
+      }
+    }
+
+    function handlePointerMove(event) {
+      if (!dragTaskId) return;
+
+      const target = document.elementFromPoint(
+        event.clientX,
+        event.clientY
+      );
+
+      const targetItem = target?.closest(".quest-item");
+
+      document.querySelectorAll(".quest-item").forEach(item => {
+        item.classList.remove("drag-over");
+      });
+
+      if (
+        targetItem &&
+        targetItem.dataset.taskId !== dragTaskId
+      ) {
+        targetItem.classList.add("drag-over");
+
+        const rect = targetItem.getBoundingClientRect();
+        const insertAfter =
+          event.clientY > rect.top + rect.height / 2;
+
+        const tasks = [...getCurrentTasks()];
+
+        const from = tasks.findIndex(
+          task => task.id === dragTaskId
+        );
+
+        const to = tasks.findIndex(
+          task => task.id === targetItem.dataset.taskId
+        );
+
+        if (from >= 0 && to >= 0 && from !== to) {
+          const [moved] = tasks.splice(from, 1);
+
+          let destination = tasks.findIndex(
+            task => task.id === targetItem.dataset.taskId
+          );
+
+          if (insertAfter) destination++;
+
+          tasks.splice(destination, 0, moved);
+
+          dailyTasks[selectedDate] = tasks;
+          saveTasks();
+          renderTasks();
+
+          const newItem = document.querySelector(
+            `[data-task-id="${dragTaskId}"]`
+          );
+
+          if (newItem) newItem.classList.add("dragging");
+        }
+      }
+    }
+
+    document.addEventListener("pointermove", event => {
+      if (!dragTaskId) return;
+      handlePointerMove(event);
+    });
+
+    document.addEventListener("pointerup", () => {
+      if (dragStarted) {
+        clearDrag();
+
+        setTimeout(() => {
+          suppressClick = false;
+        }, 100);
+      } else {
+        clearTimeout(pressTimer);
+      }
+    });
+
+    document.addEventListener("pointercancel", clearDrag);
+
+    // 퀘스트 카드 표시
 
     function renderTasks() {
       questList.replaceChildren();
 
-      const tasks = [...getCurrentTasks()];
+      const tasks = getCurrentTasks();
 
       if (tasks.length === 0) {
         const empty = document.createElement("div");
@@ -471,10 +809,10 @@
       }
 
       tasks.forEach(task => {
-
         const item = document.createElement("div");
 
         item.className = "quest-item";
+        item.dataset.taskId = task.id;
 
         if (task.status === "o") {
           item.classList.add("status-o");
@@ -484,14 +822,10 @@
           item.classList.add("status-x");
         }
 
-        // 퀘스트 이름
-
         const name = document.createElement("div");
 
         name.className = "quest-name";
         name.textContent = task.name;
-
-        // O / X 버튼 영역
 
         const actions = document.createElement("div");
 
@@ -504,7 +838,8 @@
         oButton.textContent = "O";
         oButton.setAttribute("aria-label", "퀘스트 성공");
 
-        oButton.addEventListener("click", () => {
+        oButton.addEventListener("click", event => {
+          event.stopPropagation();
           setTaskStatus(task.id, "o");
         });
 
@@ -515,13 +850,51 @@
         xButton.textContent = "X";
         xButton.setAttribute("aria-label", "퀘스트 실패");
 
-        xButton.addEventListener("click", () => {
+        xButton.addEventListener("click", event => {
+          event.stopPropagation();
           setTaskStatus(task.id, "x");
         });
 
         actions.append(oButton, xButton);
-
         item.append(name, actions);
+
+        // 카드 누르면 수정 창 열기
+
+        item.addEventListener("click", () => {
+          if (suppressClick) return;
+          openEditModal(task.id);
+        });
+
+        // 길게 누르면 드래그 시작
+
+        item.addEventListener("pointerdown", event => {
+          if (event.target.closest("button")) return;
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+
+          pointerStartX = event.clientX;
+          pointerStartY = event.clientY;
+
+          pressTimer = setTimeout(() => {
+            startDrag(task.id);
+          }, 400);
+        });
+
+        item.addEventListener("pointermove", event => {
+          if (dragStarted) return;
+
+          const distance = Math.hypot(
+            event.clientX - pointerStartX,
+            event.clientY - pointerStartY
+          );
+
+          if (distance > 12) {
+            clearTimeout(pressTimer);
+          }
+        });
+
+        item.addEventListener("contextmenu", event => {
+          event.preventDefault();
+        });
 
         questList.appendChild(item);
       });
@@ -546,7 +919,6 @@
 
       touchStartX = event.touches[0].clientX;
       touchStartY = event.touches[0].clientY;
-
     }, { passive: true });
 
     app.addEventListener("touchend", event => {
@@ -568,8 +940,15 @@
           changeDate(-1);
         }
       }
-
     }, { passive: true });
+
+    // ESC 키
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeEditModal();
+      }
+    });
 
     // 최초 실행
 
