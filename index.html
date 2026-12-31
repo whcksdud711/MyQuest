@@ -157,30 +157,10 @@
       pointer-events: none;
     }
 
-    /* 퀘스트 추가 버튼 */
+    /* 퀘스트 추가 버튼 제거 */
 
     .add-floating {
-      position: fixed;
-      right: max(24px, calc((100vw - 480px) / 2 + 24px));
-      bottom: calc(65px + env(safe-area-inset-bottom));
-      width: 62px;
-      height: 62px;
-      border: none;
-      border-radius: 50%;
-      background: #7565e8;
-      color: white;
-      font-size: 34px;
-      font-weight: 400;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 20px rgba(117,101,232,0.35);
-      cursor: pointer;
-      z-index: 5;
-    }
-
-    .add-floating:active {
-      transform: scale(0.94);
+      display: none;
     }
 
     /* 모달 배경 */
@@ -304,7 +284,7 @@
 
   </main>
 
-  <!-- 퀘스트 추가 버튼 -->
+  <!-- 퀘스트 추가 버튼 숨김 -->
   <button
     class="add-floating"
     id="openModalButton"
@@ -569,7 +549,6 @@
 
       const tasks = [...getCurrentTasks()];
 
-      // 목표 시각 순서대로 정렬
       tasks.sort((a, b) =>
         a.time.localeCompare(b.time)
       );
@@ -579,7 +558,7 @@
 
         empty.className = "empty";
         empty.textContent =
-          "아직 퀘스트가 없어요.\n+ 버튼을 눌러 첫 번째 퀘스트를 만들어 보세요!";
+          "아직 등록된 퀘스트가 없어요.";
 
         questList.appendChild(empty);
         return;
