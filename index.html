@@ -84,8 +84,10 @@
     .quest-item {
       display: flex;
       align-items: center;
-      min-height: 72px;
-      padding: 17px 18px;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 88px;
+      padding: 18px 20px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
@@ -99,11 +101,24 @@
     .quest-name {
       flex: 1;
       min-width: 0;
-      font-size: 15px;
-      font-weight: 650;
+      font-size: 17px;
+      font-weight: 750;
       overflow-wrap: anywhere;
       text-align: left;
       pointer-events: none;
+      line-height: 1.4;
+    }
+
+    .quest-target {
+      flex: none;
+      max-width: 42%;
+      font-size: 13px;
+      font-weight: 650;
+      color: #89869b;
+      text-align: right;
+      line-height: 1.4;
+      pointer-events: none;
+      overflow-wrap: anywhere;
     }
 
     .quest-item.dragging {
@@ -173,14 +188,7 @@
     .modal-title {
       font-size: 21px;
       font-weight: 800;
-      margin-bottom: 20px;
-    }
-
-    .modal-description {
-      font-size: 13px;
-      color: #9997a7;
-      margin-top: -10px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     /* 선택 버튼 */
@@ -203,14 +211,6 @@
     .choice-button:active {
       background: #eeeaff;
       border-color: #7565e8;
-    }
-
-    .choice-description {
-      display: block;
-      margin-top: 5px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #9997a7;
     }
 
     /* 입력 폼 */
@@ -298,17 +298,6 @@
       color: white;
     }
 
-    .back-button {
-      width: 100%;
-      height: 45px;
-      margin-top: 12px;
-      border: none;
-      border-radius: 12px;
-      background: #f3f2f7;
-      color: #77758c;
-      font-weight: 700;
-    }
-
     /* 퀘스트 없음 */
 
     .empty {
@@ -317,6 +306,24 @@
       padding: 65px 15px;
       font-size: 14px;
       line-height: 1.7;
+    }
+
+    @media (max-width: 380px) {
+      .date {
+        font-size: 25px;
+      }
+
+      .weekday {
+        font-size: 15px;
+      }
+
+      .quest-name {
+        font-size: 16px;
+      }
+
+      .quest-target {
+        font-size: 12px;
+      }
     }
   </style>
 </head>
@@ -357,7 +364,7 @@
       <section id="choiceScreen">
 
         <div class="modal-title">
-          퀘스트 설정
+          퀘스트 추가
         </div>
 
         <button
@@ -366,9 +373,6 @@
           id="chooseTime"
         >
           목표 시각 설정
-          <span class="choice-description">
-            정해진 시각 이전까지 완료할 목표
-          </span>
         </button>
 
         <button
@@ -377,18 +381,17 @@
           id="chooseDuration"
         >
           목표 시간 설정
-          <span class="choice-description">
-            일정 시간 이상 달성할 목표
-          </span>
         </button>
 
-        <button
-          type="button"
-          class="back-button"
-          id="closeChoiceButton"
-        >
-          취소
-        </button>
+        <div class="modal-buttons">
+          <button
+            type="button"
+            class="cancel-button"
+            id="closeChoiceButton"
+          >
+            취소
+          </button>
+        </div>
 
       </section>
 
@@ -397,7 +400,7 @@
       <section id="formScreen" hidden>
 
         <div class="modal-title" id="formTitle">
-          퀘스트 설정
+          퀘스트 추가
         </div>
 
         <form id="taskForm">
@@ -412,7 +415,6 @@
               class="form-input"
               id="taskName"
               type="text"
-              placeholder="예: 취침하기"
               maxlength="100"
               required
             >
@@ -431,7 +433,7 @@
               class="form-input"
               id="taskTime"
               type="time"
-              value="08:00"
+              value="00:00"
             >
 
           </div>
@@ -512,14 +514,6 @@
 
         </form>
 
-        <button
-          type="button"
-          class="back-button"
-          id="backChoiceButton"
-        >
-          이전으로
-        </button>
-
       </section>
 
     </div>
@@ -599,7 +593,7 @@
             ),
             name: task.name || "",
             type: task.type || "legacy",
-            time: task.time || "08:00",
+            time: task.time || "00:00",
             hours: Number(task.hours) || 0,
             minutes: Number(task.minutes) || 0
           }));
@@ -703,7 +697,7 @@
 
       taskForm.reset();
 
-      formTitle.textContent = "새로운 퀘스트";
+      formTitle.textContent = "퀘스트 추가";
 
       timeGroup.hidden = type !== "time";
       durationGroup.hidden = type !== "duration";
@@ -714,7 +708,7 @@
       formScreen.hidden = false;
 
       if (type === "time") {
-        taskTime.value = "08:00";
+        taskTime.value = "00:00";
       } else {
         taskHours.value = "1";
         taskMinutes.value = "0";
@@ -732,37 +726,6 @@
       .addEventListener("click", () => {
         openNewTaskForm("duration");
       });
-
-    document.getElementById("backChoiceButton")
-      .addEventListener("click", () => {
-        if (editingTaskId) return;
-
-        formScreen.hidden = true;
-        choiceScreen.hidden = false;
-      });
-
-    // 퀘스트 카드 표시 이름
-
-    function getDisplayName(task) {
-      if (task.type === "time") {
-        const [hour, minute] = task.time.split(":").map(Number);
-
-        const period = hour < 12 ? "오전" : "오후";
-        const displayHour = hour % 12 || 12;
-
-        return `${period} ${displayHour}시 ${String(minute).padStart(2, "0")}분 이전 ${task.name}`;
-      }
-
-      if (task.type === "duration") {
-        const hours = Number(task.hours) || 0;
-        const minutes = Number(task.minutes) || 0;
-
-        return `${hours}시간 ${minutes}분 이상 ${task.name}`;
-      }
-
-      // 이전 버전에서 저장된 퀘스트
-      return task.name;
-    }
 
     // 퀘스트 저장
 
@@ -843,8 +806,8 @@
 
       if (!task) return;
 
-      // 이전 형식의 퀘스트는 이름만 수정할 수 있도록 시간 유형으로 표시
       editingTaskId = id;
+
       currentTaskType =
         task.type === "duration" ? "duration" : "time";
 
@@ -853,7 +816,7 @@
       timeGroup.hidden = currentTaskType !== "time";
       durationGroup.hidden = currentTaskType !== "duration";
 
-      taskTime.value = task.time || "08:00";
+      taskTime.value = task.time || "00:00";
       taskHours.value = String(task.hours ?? 1);
       taskMinutes.value = String(task.minutes ?? 0);
 
@@ -886,6 +849,23 @@
       closeModal();
       render();
     });
+
+    // 카드 목표 표시
+
+    function getTargetText(task) {
+      if (task.type === "time") {
+        return `${task.time || "00:00"} 이전`;
+      }
+
+      if (task.type === "duration") {
+        const hours = Number(task.hours) || 0;
+        const minutes = Number(task.minutes) || 0;
+
+        return `${hours}시간 ${minutes}분 이상`;
+      }
+
+      return "";
+    }
 
     // 드래그 정렬
 
@@ -977,7 +957,6 @@
     }
 
     function onPointerDown(event) {
-      if (event.target.closest("button")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
 
       pressedItem = event.currentTarget;
@@ -1042,9 +1021,14 @@
         const name = document.createElement("div");
 
         name.className = "quest-name";
-        name.textContent = getDisplayName(task);
+        name.textContent = task.name;
 
-        item.append(name);
+        const target = document.createElement("div");
+
+        target.className = "quest-target";
+        target.textContent = getTargetText(task);
+
+        item.append(name, target);
 
         item.addEventListener("click", () => {
           if (suppressClick || dragStarted) return;
