@@ -4,8 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f7fb">
+  <meta name="theme-color" content="#7565e8">
+
   <title>MyQuest</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
 
   <style>
     * {
@@ -31,7 +35,7 @@
     }
 
     .logo {
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 800;
       letter-spacing: -1px;
     }
@@ -46,7 +50,7 @@
       background: white;
       border-radius: 20px;
       padding: 22px;
-      box-shadow: 0 5px 25px rgba(30, 30, 60, 0.05);
+      box-shadow: 0 5px 25px rgba(30,30,60,0.05);
     }
 
     .section-title {
@@ -109,10 +113,6 @@
       font-weight: 700;
     }
 
-    .list {
-      margin-top: 22px;
-    }
-
     .task {
       display: flex;
       align-items: center;
@@ -151,6 +151,10 @@
       padding: 9px 11px;
     }
 
+    .list {
+      margin-top: 22px;
+    }
+
     .empty {
       text-align: center;
       color: #aaaabb;
@@ -168,14 +172,22 @@
 </head>
 
 <body>
+
   <main class="app">
+
     <header>
       <div class="logo">MyQuest ✦</div>
-      <div class="subtitle">Small steps. Big achievements.</div>
+      <div class="subtitle">
+        Small steps. Big achievements.
+      </div>
     </header>
 
     <section class="card">
-      <div class="section-title">오늘의 퀘스트</div>
+
+      <div class="section-title">
+        오늘의 퀘스트
+      </div>
+
       <div class="progress-text" id="progressText">
         0개 완료 · 0개 남음
       </div>
@@ -191,17 +203,20 @@
           placeholder="새로운 퀘스트 입력..."
           maxlength="100"
         >
+
         <button class="add-button" id="addButton">
           추가
         </button>
       </div>
 
       <div class="list" id="taskList"></div>
+
     </section>
 
     <div class="footer">
       MyQuest · Your daily progress
     </div>
+
   </main>
 
   <script>
@@ -228,16 +243,19 @@
           typeof task.name === "string" &&
           typeof task.done === "boolean"
         );
-      } catch (error) {
+      } catch {
         return [];
       }
     }
 
     function saveTasks() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (error) {
-        alert("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.");
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(tasks)
+        );
+      } catch {
+        alert("저장에 실패했어요.");
       }
     }
 
@@ -250,7 +268,8 @@
       }
 
       tasks.push({
-        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        id: Date.now().toString() +
+          Math.random().toString(36).slice(2),
         name: name,
         done: false
       });
@@ -281,7 +300,9 @@
     }
 
     function render() {
-      const completed = tasks.filter(task => task.done).length;
+      const completed =
+        tasks.filter(task => task.done).length;
+
       const remaining = tasks.length - completed;
 
       progressText.textContent =
@@ -297,32 +318,40 @@
 
       if (tasks.length === 0) {
         const empty = document.createElement("div");
+
         empty.className = "empty";
-        empty.textContent = "아직 퀘스트가 없어요. 첫 번째 퀘스트를 추가해 보세요!";
+        empty.textContent =
+          "아직 퀘스트가 없어요. 첫 번째 퀘스트를 추가해 보세요!";
+
         taskList.appendChild(empty);
         return;
       }
 
       tasks.forEach(task => {
         const item = document.createElement("div");
-        item.className = "task" + (task.done ? " done" : "");
+
+        item.className =
+          "task" + (task.done ? " done" : "");
 
         const checkbox = document.createElement("input");
+
         checkbox.type = "checkbox";
         checkbox.checked = task.done;
-        checkbox.setAttribute("aria-label", task.name);
+
         checkbox.addEventListener("change", () => {
           toggleTask(task.id);
         });
 
         const name = document.createElement("span");
+
         name.className = "task-name";
         name.textContent = task.name;
 
         const deleteButton = document.createElement("button");
+
         deleteButton.className = "delete-button";
         deleteButton.textContent = "삭제";
-        deleteButton.setAttribute("aria-label", task.name + " 삭제");
+
         deleteButton.addEventListener("click", () => {
           deleteTask(task.id);
         });
@@ -341,6 +370,17 @@
     });
 
     render();
+
+    // PWA 서비스 워커 등록
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => {
+            console.error("Service Worker 오류:", error);
+          });
+      });
+    }
   </script>
+
 </body>
 </html>
