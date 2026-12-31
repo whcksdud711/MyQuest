@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7fb">
+  <title>MyQuest</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 18px;
+      font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: #f7f7fb;
+      color: #24243a;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 24px 0;
+    }
+
+    .logo {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      color: #858599;
+      margin-top: 7px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 5px 25px rgba(30, 30, 60, 0.05);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: #858599;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #eeeef4;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #7565e8;
+      transition: width 0.2s;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 15px;
+      border: 1px solid #e7e7ef;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #7565e8;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .add-button {
+      background: #7565e8;
+      color: white;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .list {
+      margin-top: 22px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid #f0f0f5;
+    }
+
+    .task:last-child {
+      border-bottom: none;
+    }
+
+    .task input[type="checkbox"] {
+      flex: none;
+      width: 21px;
+      height: 21px;
+      accent-color: #7565e8;
+    }
+
+    .task-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+
+    .task.done .task-name {
+      color: #aaaabb;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      background: #f5f4fa;
+      color: #9995ad;
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #aaaabb;
+      padding: 30px 0;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #aaaabb;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">MyQuest ✦</div>
+      <div class="subtitle">Small steps. Big achievements.</div>
+    </header>
+
+    <section class="card">
+      <div class="section-title">오늘의 퀘스트</div>
+      <div class="progress-text" id="progressText">
+        0개 완료 · 0개 남음
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="input-area">
+        <input
+          id="taskInput"
+          type="text"
+          placeholder="새로운 퀘스트 입력..."
+          maxlength="100"
+        >
+        <button class="add-button" id="addButton">
+          추가
+        </button>
+      </div>
+
+      <div class="list" id="taskList"></div>
+    </section>
+
+    <div class="footer">
+      MyQuest · Your daily progress
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "myquest_tasks_v1";
+
+    const taskInput = document.getElementById("taskInput");
+    const addButton = document.getElementById("addButton");
+    const taskList = document.getElementById("taskList");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    let tasks = loadTasks();
+
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+
+        if (!Array.isArray(parsed)) return [];
+
+        return parsed.filter(task =>
+          task &&
+          typeof task.id === "string" &&
+          typeof task.name === "string" &&
+          typeof task.done === "boolean"
+        );
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (error) {
+        alert("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.");
+      }
+    }
+
+    function addTask() {
+      const name = taskInput.value.trim();
+
+      if (!name) {
+        taskInput.focus();
+        return;
+      }
+
+      tasks.push({
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        name: name,
+        done: false
+      });
+
+      taskInput.value = "";
+
+      saveTasks();
+      render();
+      taskInput.focus();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(task =>
+        task.id === id
+          ? { ...task, done: !task.done }
+          : task
+      );
+
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+
+      saveTasks();
+      render();
+    }
+
+    function render() {
+      const completed = tasks.filter(task => task.done).length;
+      const remaining = tasks.length - completed;
+
+      progressText.textContent =
+        `${completed}개 완료 · ${remaining}개 남음`;
+
+      const percentage = tasks.length
+        ? (completed / tasks.length) * 100
+        : 0;
+
+      progressFill.style.width = percentage + "%";
+
+      taskList.replaceChildren();
+
+      if (tasks.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "아직 퀘스트가 없어요. 첫 번째 퀘스트를 추가해 보세요!";
+        taskList.appendChild(empty);
+        return;
+      }
+
+      tasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "task" + (task.done ? " done" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.setAttribute("aria-label", task.name);
+        checkbox.addEventListener("change", () => {
+          toggleTask(task.id);
+        });
+
+        const name = document.createElement("span");
+        name.className = "task-name";
+        name.textContent = task.name;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "삭제";
+        deleteButton.setAttribute("aria-label", task.name + " 삭제");
+        deleteButton.addEventListener("click", () => {
+          deleteTask(task.id);
+        });
+
+        item.append(checkbox, name, deleteButton);
+        taskList.appendChild(item);
+      });
+    }
+
+    addButton.addEventListener("click", addTask);
+
+    taskInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
