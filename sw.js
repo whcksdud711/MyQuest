@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "myquest-remote-v1";
+const CACHE_NAME = "myquest-remote-v2";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -7,31 +7,37 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    Promise.all([
-      self.clients.claim(),
-      caches.keys().then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key.startsWith("myquest-"))
-            .map(key => caches.delete(key))
-        )
-      )
-    ])
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
+        keys
+          .filter(key => key.startsWith("myquest-"))
+          .map(key => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
 
-  if (event.request.mode === "navigate") {
+  if (request.method !== "GET") return;
+
+  if (request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request).catch(async () => {
+      fetch(request, {
+        cache: "no-store"
+      }).catch(() => {
         return new Response(
           "인터넷 연결을 확인해 주세요.",
           {
             status: 503,
             headers: {
-              "Content-Type": "text/plain; charset=utf-8"
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "no-store"
             }
           }
         );
