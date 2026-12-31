@@ -1,0 +1,12 @@
+
+{
+  "name": "MyQuest",
+  "short_name": "MyQuest",
+  "description": "Small steps. Big achievements.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7fb",
+  "theme_color": "#7565e8"
+}
