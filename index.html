@@ -9,7 +9,6 @@
   <title>MyQuest</title>
 
   <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon.png">
 
   <style>
     * {
@@ -18,7 +17,6 @@
 
     body {
       margin: 0;
-      padding: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
@@ -30,18 +28,22 @@
     .app {
       width: 100%;
       max-width: 480px;
+      min-height: 100vh;
       margin: 0 auto;
       padding: 55px 18px 40px;
       padding-top: calc(55px + env(safe-area-inset-top));
+      touch-action: pan-y;
+      user-select: none;
     }
 
     /* 날짜 영역 */
 
-    header {
-      margin-bottom: 38px;
+    .date-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       padding: 8px 0;
-      touch-action: pan-y;
-      user-select: none;
     }
 
     .date {
@@ -49,186 +51,58 @@
       font-weight: 800;
       letter-spacing: -1.2px;
       line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .date-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
     .weekday {
-      font-size: 19px;
-      font-weight: 600;
+      font-size: 17px;
+      font-weight: 650;
       color: #77758c;
-      margin-top: 4px;
+      white-space: nowrap;
     }
 
     .today-label {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 20px;
       background: #eeeaff;
       color: #7565e8;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 1px;
-    }
-
-    /* 퀘스트 카드 */
-
-    .card {
-      background: white;
-      border-radius: 26px;
-      padding: 27px 22px;
-      min-height: 460px;
-      box-shadow: 0 5px 25px rgba(30, 30, 60, 0.04);
-      touch-action: pan-y;
-    }
-
-    .section-title {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 9px;
-    }
-
-    .progress-text {
-      font-size: 14px;
-      color: #9997a7;
-      margin-bottom: 14px;
-    }
-
-    .progress-bar {
-      height: 8px;
-      background: #eeeef4;
-      border-radius: 20px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: #7565e8;
-      border-radius: 20px;
-      transition: width 0.25s ease;
-    }
-
-    /* 입력 영역 */
-
-    .input-area {
-      display: flex;
-      gap: 10px;
-      margin-top: 38px;
-    }
-
-    .task-input {
-      flex: 1;
-      min-width: 0;
-      width: 0;
-      padding: 17px 15px;
-      border: 1.5px solid #dcd7ef;
-      border-radius: 17px;
-      background: white;
-      font-size: 15px;
-      color: #24243a;
-      outline: none;
-    }
-
-    .task-input:focus {
-      border-color: #7565e8;
-    }
-
-    .add-button {
-      flex: none;
-      background: #7565e8;
-      color: white;
-      padding: 0 21px;
-      border-radius: 17px;
-      font-size: 15px;
-      font-weight: 750;
-    }
-
-    .add-button:active {
-      transform: scale(0.96);
-    }
-
-    /* 퀘스트 목록 */
-
-    .list {
-      margin-top: 25px;
-    }
-
-    .task {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 17px 0;
-      border-bottom: 1px solid #f0f0f5;
-    }
-
-    .task:last-child {
-      border-bottom: none;
-    }
-
-    .task input[type="checkbox"] {
-      flex: none;
-      width: 21px;
-      height: 21px;
-      accent-color: #7565e8;
-    }
-
-    .task-name {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      font-size: 15px;
-      line-height: 1.5;
-    }
-
-    .task.done .task-name {
-      color: #aaaabb;
-      text-decoration: line-through;
-    }
-
-    .delete-button {
-      flex: none;
-      background: #f5f4fa;
-      color: #9995ad;
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
-
-    .empty {
-      text-align: center;
-      color: #aaaabb;
-      padding: 75px 8px;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    button {
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     /* 날짜 이동 안내 */
 
     .swipe-hint {
+      position: fixed;
+      bottom: calc(35px + env(safe-area-inset-bottom));
+      left: 0;
+      width: 100%;
       text-align: center;
       color: #aaa8b7;
       font-size: 12px;
-      margin-top: 23px;
-      user-select: none;
+      pointer-events: none;
     }
 
-    @media (max-width: 360px) {
+    @media (max-width: 380px) {
       .app {
         padding-left: 14px;
         padding-right: 14px;
       }
 
       .date {
-        font-size: 26px;
+        font-size: 25px;
       }
 
-      .card {
-        padding: 23px 17px;
+      .weekday {
+        font-size: 15px;
       }
     }
   </style>
@@ -236,66 +110,33 @@
 
 <body>
 
-  <main class="app">
+  <main class="app" id="app">
 
-    <header id="dateHeader">
+    <header class="date-header">
+
       <div class="date" id="dateText"></div>
-      <div class="weekday" id="weekdayText"></div>
-      <div class="today-label" id="todayLabel">today</div>
+
+      <div class="date-right">
+
+        <div class="weekday" id="weekdayText"></div>
+
+        <div class="today-label" id="todayLabel">
+          today
+        </div>
+
+      </div>
+
     </header>
-
-    <section class="card" id="questCard">
-
-      <div class="section-title">퀘스트</div>
-
-      <div class="progress-text" id="progressText">
-        0개 완료 · 0개 남음
-      </div>
-
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-
-      <div class="input-area">
-        <input
-          class="task-input"
-          id="taskInput"
-          type="text"
-          placeholder="새로운 퀘스트 입력..."
-          maxlength="100"
-          autocomplete="off"
-        >
-
-        <button class="add-button" id="addButton">
-          추가
-        </button>
-      </div>
-
-      <div class="list" id="taskList"></div>
-
-    </section>
-
-    <div class="swipe-hint">
-      좌우로 스와이프하여 날짜 이동
-    </div>
 
   </main>
 
+  <div class="swipe-hint">
+    좌우로 스와이프하여 날짜 이동
+  </div>
+
   <script>
-    const STORAGE_KEY = "myquest_daily_tasks_v2";
-    const OLD_STORAGE_KEY = "myquest_tasks_v1";
 
-    const dateText = document.getElementById("dateText");
-    const weekdayText = document.getElementById("weekdayText");
-    const todayLabel = document.getElementById("todayLabel");
-
-    const taskInput = document.getElementById("taskInput");
-    const addButton = document.getElementById("addButton");
-    const taskList = document.getElementById("taskList");
-    const progressText = document.getElementById("progressText");
-    const progressFill = document.getElementById("progressFill");
-
-    // 기기의 현지 날짜를 YYYY-MM-DD 형식으로 변환
+    // 오늘 날짜
     function getDateKey(date) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -304,81 +145,18 @@
       return `${year}-${month}-${day}`;
     }
 
-    // 오늘 날짜
     const today = getDateKey(new Date());
 
-    // 현재 보고 있는 날짜
+    // 현재 선택된 날짜
     let selectedDate = today;
 
-    // 날짜별 퀘스트 데이터
-    let dailyTasks = loadTasks();
-
-    function loadTasks() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (saved) {
-          const parsed = JSON.parse(saved);
-
-          if (
-            parsed &&
-            typeof parsed === "object" &&
-            !Array.isArray(parsed)
-          ) {
-            return parsed;
-          }
-        }
-
-        // 이전 버전의 퀘스트를 오늘 날짜로 이전
-        const oldSaved = localStorage.getItem(OLD_STORAGE_KEY);
-
-        if (oldSaved) {
-          const oldTasks = JSON.parse(oldSaved);
-
-          if (Array.isArray(oldTasks)) {
-            const migrated = {};
-
-            migrated[today] = oldTasks.filter(task =>
-              task &&
-              typeof task.id === "string" &&
-              typeof task.name === "string" &&
-              typeof task.done === "boolean"
-            );
-
-            localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify(migrated)
-            );
-
-            return migrated;
-          }
-        }
-
-        return {};
-
-      } catch (error) {
-        console.error("데이터 불러오기 오류:", error);
-        return {};
-      }
-    }
-
-    function getCurrentTasks() {
-      return dailyTasks[selectedDate] || [];
-    }
-
-    function saveTasks() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(dailyTasks)
-        );
-      } catch (error) {
-        alert("저장에 실패했어요. 저장 공간을 확인해 주세요.");
-      }
-    }
+    const dateText = document.getElementById("dateText");
+    const weekdayText = document.getElementById("weekdayText");
+    const todayLabel = document.getElementById("todayLabel");
 
     // 날짜 표시
     function renderDate() {
+
       const date = new Date(selectedDate + "T12:00:00");
 
       const year = date.getFullYear();
@@ -405,172 +183,35 @@
         selectedDate === today ? "inline-block" : "none";
     }
 
-    // 날짜 변경
+    // 날짜 이동
     function changeDate(amount) {
+
       const date = new Date(selectedDate + "T12:00:00");
 
       date.setDate(date.getDate() + amount);
 
       selectedDate = getDateKey(date);
 
-      taskInput.value = "";
-
-      render();
-    }
-
-    // 퀘스트 추가
-    function addTask() {
-      const name = taskInput.value.trim();
-
-      if (!name) {
-        taskInput.focus();
-        return;
-      }
-
-      if (!dailyTasks[selectedDate]) {
-        dailyTasks[selectedDate] = [];
-      }
-
-      dailyTasks[selectedDate].push({
-        id: Date.now().toString() +
-          Math.random().toString(36).slice(2),
-        name: name,
-        done: false
-      });
-
-      taskInput.value = "";
-
-      saveTasks();
-      render();
-      taskInput.focus();
-    }
-
-    // 완료 상태 변경
-    function toggleTask(id) {
-      const tasks = getCurrentTasks();
-
-      dailyTasks[selectedDate] = tasks.map(task =>
-        task.id === id
-          ? { ...task, done: !task.done }
-          : task
-      );
-
-      saveTasks();
-      render();
-    }
-
-    // 퀘스트 삭제
-    function deleteTask(id) {
-      const tasks = getCurrentTasks();
-
-      dailyTasks[selectedDate] =
-        tasks.filter(task => task.id !== id);
-
-      saveTasks();
-      render();
-    }
-
-    // 퀘스트 화면
-    function renderTasks() {
-      const tasks = getCurrentTasks();
-
-      const completed =
-        tasks.filter(task => task.done).length;
-
-      const remaining = tasks.length - completed;
-
-      progressText.textContent =
-        `${completed}개 완료 · ${remaining}개 남음`;
-
-      const percentage = tasks.length
-        ? (completed / tasks.length) * 100
-        : 0;
-
-      progressFill.style.width = percentage + "%";
-
-      taskList.replaceChildren();
-
-      if (tasks.length === 0) {
-        const empty = document.createElement("div");
-
-        empty.className = "empty";
-        empty.textContent =
-          "이 날짜에는 퀘스트가 없어요. 첫 번째 퀘스트를 추가해 보세요!";
-
-        taskList.appendChild(empty);
-        return;
-      }
-
-      tasks.forEach(task => {
-        const item = document.createElement("div");
-
-        item.className =
-          "task" + (task.done ? " done" : "");
-
-        const checkbox = document.createElement("input");
-
-        checkbox.type = "checkbox";
-        checkbox.checked = task.done;
-        checkbox.setAttribute("aria-label", task.name);
-
-        checkbox.addEventListener("change", () => {
-          toggleTask(task.id);
-        });
-
-        const name = document.createElement("span");
-
-        name.className = "task-name";
-        name.textContent = task.name;
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.className = "delete-button";
-        deleteButton.textContent = "삭제";
-        deleteButton.setAttribute(
-          "aria-label",
-          task.name + " 삭제"
-        );
-
-        deleteButton.addEventListener("click", () => {
-          deleteTask(task.id);
-        });
-
-        item.append(checkbox, name, deleteButton);
-
-        taskList.appendChild(item);
-      });
-    }
-
-    // 전체 화면 갱신
-    function render() {
       renderDate();
-      renderTasks();
     }
 
-    // 버튼으로 퀘스트 추가
-    addButton.addEventListener("click", addTask);
-
-    // 엔터키로 퀘스트 추가
-    taskInput.addEventListener("keydown", event => {
-      if (event.key === "Enter") {
-        addTask();
-      }
-    });
-
-    // 좌우 스와이프
+    // 스와이프 기능
     let touchStartX = 0;
     let touchStartY = 0;
 
-    const swipeArea = document.getElementById("questCard");
+    const app = document.getElementById("app");
 
-    swipeArea.addEventListener("touchstart", event => {
+    app.addEventListener("touchstart", event => {
+
       if (event.touches.length !== 1) return;
 
       touchStartX = event.touches[0].clientX;
       touchStartY = event.touches[0].clientY;
+
     }, { passive: true });
 
-    swipeArea.addEventListener("touchend", event => {
+    app.addEventListener("touchend", event => {
+
       if (event.changedTouches.length !== 1) return;
 
       const endX = event.changedTouches[0].clientX;
@@ -579,34 +220,24 @@
       const diffX = endX - touchStartX;
       const diffY = endY - touchStartY;
 
-      // 가로 이동이 충분히 크고 세로 이동보다 클 때만 날짜 변경
       if (
         Math.abs(diffX) > 65 &&
         Math.abs(diffX) > Math.abs(diffY) * 1.3
       ) {
+
         if (diffX < 0) {
-          // 왼쪽으로 스와이프: 다음 날
           changeDate(1);
         } else {
-          // 오른쪽으로 스와이프: 이전 날
           changeDate(-1);
         }
+
       }
 
     }, { passive: true });
 
-    // 첫 화면 표시
-    render();
+    // 최초 화면 표시
+    renderDate();
 
-    // 서비스 워커 등록
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-          .catch(error => {
-            console.error("Service Worker 오류:", error);
-          });
-      });
-    }
   </script>
 
 </body>
