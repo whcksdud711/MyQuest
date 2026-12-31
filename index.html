@@ -75,7 +75,7 @@
       font-weight: 800;
     }
 
-    /* 퀘스트 목록 */
+    /* 퀘스트 카드 */
 
     .quest-list {
       margin-top: 38px;
@@ -84,18 +84,34 @@
     .quest-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 7px;
       min-height: 88px;
-      padding: 18px 18px;
+      padding: 18px 17px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(30,30,60,0.035);
-      transition: opacity 0.15s ease, transform 0.15s ease;
+      transition: background 0.2s ease, opacity 0.15s ease;
       user-select: none;
       cursor: pointer;
-      touch-action: none;
+      touch-action: pan-y;
+    }
+
+    .quest-item.time-success,
+    .quest-item.duration-success {
+      background: #e5f5e9;
+    }
+
+    .quest-item.time-failed {
+      background: #fbe9e9;
+    }
+
+    .quest-item.duration-default {
+      background: #fbe9e9;
+    }
+
+    .quest-item.duration-running {
+      background: #fff3ce;
     }
 
     .quest-name {
@@ -103,50 +119,69 @@
       min-width: 0;
       font-size: 17px;
       font-weight: 750;
+      line-height: 1.4;
       overflow-wrap: anywhere;
       text-align: left;
       pointer-events: none;
-      line-height: 1.4;
     }
+
+    /* 이름 옆 버튼 */
 
     .quest-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
       flex: none;
     }
 
     .record-button,
     .timer-button {
-      min-width: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
       height: 38px;
-      padding: 0 9px;
+      padding: 0;
       border: none;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 750;
+      border-radius: 8px;
+      background: transparent;
+      color: #7565e8;
       cursor: pointer;
       touch-action: manipulation;
     }
 
     .record-button {
-      background: #eeeaff;
-      color: #7565e8;
+      font-size: 12px;
+      font-weight: 800;
     }
 
-    .timer-button {
-      background: #eeeaff;
-      color: #7565e8;
+    .record-button:active,
+    .timer-button:active {
+      background: rgba(117,101,232,0.10);
+    }
+
+    .timer-button svg {
+      width: 23px;
+      height: 23px;
+      fill: currentColor;
     }
 
     .timer-button.running {
-      background: #fae8e8;
       color: #c34c4c;
     }
 
+    .timer-button.running svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    /* 목표 및 실제 기록 */
+
     .quest-target {
       flex: none;
-      min-width: 100px;
+      min-width: 105px;
       max-width: 40%;
       font-size: 12px;
       font-weight: 650;
@@ -164,10 +199,9 @@
 
     .quest-item.dragging {
       opacity: 0.45;
-      transform: scale(0.98);
     }
 
-    /* 퀘스트 추가 버튼 */
+    /* 추가 버튼 */
 
     .add-floating {
       position: fixed;
@@ -180,17 +214,12 @@
       background: #7565e8;
       color: white;
       font-size: 34px;
-      font-weight: 400;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 20px rgba(117,101,232,0.35);
       cursor: pointer;
       z-index: 5;
-    }
-
-    .add-floating:active {
-      transform: scale(0.94);
     }
 
     /* 모달 */
@@ -227,8 +256,6 @@
       margin-bottom: 22px;
     }
 
-    /* 선택 버튼 */
-
     .choice-button {
       width: 100%;
       min-height: 60px;
@@ -243,13 +270,6 @@
       font-weight: 750;
       cursor: pointer;
     }
-
-    .choice-button:active {
-      background: #eeeaff;
-      border-color: #7565e8;
-    }
-
-    /* 입력 폼 */
 
     .form-group {
       margin-bottom: 20px;
@@ -334,8 +354,6 @@
       color: white;
     }
 
-    /* 퀘스트 없음 */
-
     .empty {
       text-align: center;
       color: #aaa8b7;
@@ -353,26 +371,28 @@
         font-size: 15px;
       }
 
+      .quest-item {
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 4px;
+      }
+
       .quest-name {
         font-size: 15px;
       }
 
-      .quest-target {
-        min-width: 88px;
-        font-size: 11px;
+      .quest-actions {
+        gap: 0;
       }
 
       .record-button,
       .timer-button {
-        min-width: 42px;
-        padding: 0 6px;
-        font-size: 11px;
+        width: 30px;
       }
 
-      .quest-item {
-        padding-left: 14px;
-        padding-right: 14px;
-        gap: 7px;
+      .quest-target {
+        min-width: 92px;
+        font-size: 11px;
       }
     }
   </style>
@@ -395,8 +415,6 @@
 
   </main>
 
-  <!-- 퀘스트 추가 버튼 -->
-
   <button
     class="add-floating"
     id="openAddButton"
@@ -407,180 +425,155 @@
 
   <div class="modal-overlay" id="modalOverlay">
 
-    <div class="modal" id="modalContent">
+    <div class="modal">
 
-      <!-- 방식 선택 -->
+      <!-- 추가 방식 선택 -->
 
       <section id="choiceScreen">
 
-        <div class="modal-title">
-          퀘스트 추가
-        </div>
+        <div class="modal-title">퀘스트 추가</div>
 
-        <button
-          type="button"
-          class="choice-button"
-          id="chooseTime"
-        >
+        <button class="choice-button" id="chooseTime" type="button">
           목표 시각 설정
         </button>
 
-        <button
-          type="button"
-          class="choice-button"
-          id="chooseDuration"
-        >
+        <button class="choice-button" id="chooseDuration" type="button">
           목표 시간 설정
         </button>
 
         <div class="modal-buttons">
-          <button
-            type="button"
-            class="cancel-button"
-            id="closeChoiceButton"
-          >
+          <button class="cancel-button" id="closeChoiceButton" type="button">
             취소
           </button>
         </div>
 
       </section>
 
-      <!-- 퀘스트 입력 / 수정 -->
+      <!-- 퀘스트 입력 및 수정 -->
 
       <section id="formScreen" hidden>
 
-        <div class="modal-title" id="formTitle">
-          퀘스트 추가
-        </div>
+        <div class="modal-title" id="formTitle">퀘스트 추가</div>
 
         <form id="taskForm">
 
           <div class="form-group">
-
-            <label class="form-label" for="taskName">
-              퀘스트 이름
-            </label>
-
-            <input
-              class="form-input"
-              id="taskName"
-              type="text"
-              maxlength="100"
-              required
-            >
-
+            <label class="form-label" for="taskName">퀘스트 이름</label>
+            <input class="form-input" id="taskName" type="text" maxlength="100" required>
           </div>
-
-          <!-- 목표 시각 -->
 
           <div class="form-group" id="timeGroup" hidden>
-
-            <label class="form-label" for="taskTime">
-              목표 시각
-            </label>
-
-            <input
-              class="form-input"
-              id="taskTime"
-              type="time"
-              value="00:00"
-            >
-
+            <label class="form-label" for="taskTime">목표 시각</label>
+            <input class="form-input" id="taskTime" type="time" value="00:00">
           </div>
 
-          <!-- 목표 시간 -->
-
           <div class="form-group" id="durationGroup" hidden>
-
-            <label class="form-label">
-              목표 시간
-            </label>
+            <label class="form-label">목표 시간</label>
 
             <div class="duration-inputs">
-
               <div class="duration-field">
-
-                <input
-                  class="form-input"
-                  id="taskHours"
-                  type="number"
-                  min="0"
-                  max="999"
-                  value="1"
-                  inputmode="numeric"
-                >
-
+                <input class="form-input" id="taskHours" type="number" min="0" max="999" value="1" inputmode="numeric">
                 <span class="duration-unit">시간</span>
-
               </div>
 
               <div class="duration-field">
-
-                <input
-                  class="form-input"
-                  id="taskMinutes"
-                  type="number"
-                  min="0"
-                  max="59"
-                  value="0"
-                  inputmode="numeric"
-                >
-
+                <input class="form-input" id="taskMinutes" type="number" min="0" max="59" value="0" inputmode="numeric">
                 <span class="duration-unit">분</span>
-
               </div>
-
             </div>
-
           </div>
 
           <div class="modal-buttons">
 
-            <button
-              type="button"
-              class="delete-button"
-              id="deleteTaskButton"
-              hidden
-            >
+            <button class="delete-button" id="deleteTaskButton" type="button" hidden>
               삭제
             </button>
 
-            <button
-              type="button"
-              class="cancel-button"
-              id="cancelFormButton"
-            >
+            <button class="cancel-button" id="cancelFormButton" type="button">
               취소
             </button>
 
-            <button
-              type="submit"
-              class="save-button"
-            >
+            <button class="save-button" type="submit">
               저장
             </button>
 
           </div>
 
         </form>
+      </section>
+
+      <!-- 카드 선택 메뉴 -->
+
+      <section id="actionScreen" hidden>
+
+        <div class="modal-title">퀘스트 관리</div>
+
+        <button class="choice-button" id="editTaskChoice" type="button">
+          퀘스트 수정
+        </button>
+
+        <button class="choice-button" id="editRecordChoice" type="button">
+          기록 수정
+        </button>
+
+        <div class="modal-buttons">
+          <button class="cancel-button" id="cancelActionButton" type="button">
+            취소
+          </button>
+        </div>
+
+      </section>
+
+      <!-- 기록 수정 -->
+
+      <section id="recordScreen" hidden>
+
+        <div class="modal-title">기록 수정</div>
+
+        <div class="form-group" id="recordTimeGroup" hidden>
+          <label class="form-label" for="recordedTimeInput">실제 기록 시각</label>
+          <input class="form-input" id="recordedTimeInput" type="time">
+        </div>
+
+        <div class="form-group" id="recordDurationGroup" hidden>
+          <label class="form-label">실제 기록 시간</label>
+
+          <div class="duration-inputs">
+            <div class="duration-field">
+              <input class="form-input" id="recordHours" type="number" min="0" max="999" value="0" inputmode="numeric">
+              <span class="duration-unit">시간</span>
+            </div>
+
+            <div class="duration-field">
+              <input class="form-input" id="recordMinutes" type="number" min="0" max="59" value="0" inputmode="numeric">
+              <span class="duration-unit">분</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button class="cancel-button" id="cancelRecordButton" type="button">
+            취소
+          </button>
+
+          <button class="save-button" id="saveRecordButton" type="button">
+            저장
+          </button>
+        </div>
 
       </section>
 
     </div>
-
   </div>
 
   <script>
 
     const STORAGE_KEY = "myquest_daily_tasks_v2";
 
-    // 날짜 키 만들기
-
     function getDateKey(date) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
-
       return `${year}-${month}-${day}`;
     }
 
@@ -590,17 +583,19 @@
     let dailyTasks = loadTasks();
 
     let editingTaskId = null;
+    let selectedTaskId = null;
     let currentTaskType = "time";
 
     const dateText = document.getElementById("dateText");
     const weekdayText = document.getElementById("weekdayText");
     const todayLabel = document.getElementById("todayLabel");
-
     const questList = document.getElementById("questList");
 
     const modalOverlay = document.getElementById("modalOverlay");
     const choiceScreen = document.getElementById("choiceScreen");
     const formScreen = document.getElementById("formScreen");
+    const actionScreen = document.getElementById("actionScreen");
+    const recordScreen = document.getElementById("recordScreen");
 
     const taskForm = document.getElementById("taskForm");
     const taskName = document.getElementById("taskName");
@@ -619,16 +614,11 @@
     function loadTasks() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-
         if (!saved) return {};
 
         const parsed = JSON.parse(saved);
 
-        if (
-          !parsed ||
-          typeof parsed !== "object" ||
-          Array.isArray(parsed)
-        ) {
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
           return {};
         }
 
@@ -639,18 +629,12 @@
           }
 
           parsed[date] = parsed[date].map(task => ({
-            id: task.id || (
-              Date.now().toString() +
-              Math.random().toString(36).slice(2)
-            ),
-
+            id: task.id || Date.now().toString() + Math.random().toString(36).slice(2),
             name: task.name || "",
             type: task.type || "legacy",
             time: task.time || "00:00",
-
             hours: Number(task.hours) || 0,
             minutes: Number(task.minutes) || 0,
-
             recordedTime: task.recordedTime || "",
             elapsedMs: Number(task.elapsedMs) || 0,
             runningSince: Number(task.runningSince) || null
@@ -665,14 +649,11 @@
       }
     }
 
-    // 데이터 저장
+    // 저장
 
     function saveTasks() {
       try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(dailyTasks)
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dailyTasks));
       } catch (error) {
         alert("저장에 실패했어요. 저장 공간을 확인해 주세요.");
       }
@@ -682,19 +663,18 @@
       return dailyTasks[selectedDate] || [];
     }
 
+    function findTask(id) {
+      return getCurrentTasks().find(task => task.id === id);
+    }
+
     // 날짜 표시
 
     function renderDate() {
       const date = new Date(selectedDate + "T12:00:00");
 
       const weekdays = [
-        "일요일",
-        "월요일",
-        "화요일",
-        "수요일",
-        "목요일",
-        "금요일",
-        "토요일"
+        "일요일", "월요일", "화요일", "수요일",
+        "목요일", "금요일", "토요일"
       ];
 
       dateText.textContent =
@@ -706,69 +686,62 @@
         selectedDate === today ? "inline-block" : "none";
     }
 
-    // 날짜 이동
-
     function changeDate(amount) {
       const date = new Date(selectedDate + "T12:00:00");
-
       date.setDate(date.getDate() + amount);
-
       selectedDate = getDateKey(date);
-
       render();
     }
 
-    // 모달 열기
+    // 모달 관리
 
-    function openModal() {
-      editingTaskId = null;
-
-      choiceScreen.hidden = false;
+    function showScreen(screen) {
+      choiceScreen.hidden = true;
       formScreen.hidden = true;
+      actionScreen.hidden = true;
+      recordScreen.hidden = true;
 
+      screen.hidden = false;
       modalOverlay.classList.add("show");
     }
-
-    // 모달 닫기
 
     function closeModal() {
       modalOverlay.classList.remove("show");
       editingTaskId = null;
+      selectedTaskId = null;
       taskForm.reset();
     }
 
-    document.getElementById("openAddButton")
-      .addEventListener("click", openModal);
-
-    document.getElementById("closeChoiceButton")
-      .addEventListener("click", closeModal);
-
-    document.getElementById("cancelFormButton")
-      .addEventListener("click", closeModal);
-
-    modalOverlay.addEventListener("click", event => {
-      if (event.target === modalOverlay) {
-        closeModal();
-      }
+    document.getElementById("openAddButton").addEventListener("click", () => {
+      editingTaskId = null;
+      showScreen(choiceScreen);
     });
 
-    // 새 퀘스트 입력 화면
+    document.getElementById("closeChoiceButton").addEventListener("click", closeModal);
+    document.getElementById("cancelFormButton").addEventListener("click", closeModal);
+    document.getElementById("cancelActionButton").addEventListener("click", closeModal);
+    document.getElementById("cancelRecordButton").addEventListener("click", closeModal);
+
+    modalOverlay.addEventListener("click", event => {
+      if (event.target === modalOverlay) closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeModal();
+    });
+
+    // 퀘스트 추가
 
     function openNewTaskForm(type) {
       editingTaskId = null;
       currentTaskType = type;
-
       taskForm.reset();
 
       formTitle.textContent = "퀘스트 추가";
 
       timeGroup.hidden = type !== "time";
       durationGroup.hidden = type !== "duration";
-
       deleteTaskButton.hidden = true;
-
-      choiceScreen.hidden = true;
-      formScreen.hidden = false;
 
       if (type === "time") {
         taskTime.value = "00:00";
@@ -777,18 +750,40 @@
         taskMinutes.value = "0";
       }
 
+      showScreen(formScreen);
       setTimeout(() => taskName.focus(), 100);
     }
 
-    document.getElementById("chooseTime")
-      .addEventListener("click", () => {
-        openNewTaskForm("time");
-      });
+    document.getElementById("chooseTime").addEventListener("click", () => {
+      openNewTaskForm("time");
+    });
 
-    document.getElementById("chooseDuration")
-      .addEventListener("click", () => {
-        openNewTaskForm("duration");
-      });
+    document.getElementById("chooseDuration").addEventListener("click", () => {
+      openNewTaskForm("duration");
+    });
+
+    // 퀘스트 수정 화면
+
+    function openEditModal(id) {
+      const task = findTask(id);
+      if (!task) return;
+
+      editingTaskId = id;
+      currentTaskType = task.type === "duration" ? "duration" : "time";
+
+      taskName.value = task.name;
+      taskTime.value = task.time || "00:00";
+      taskHours.value = String(task.hours ?? 1);
+      taskMinutes.value = String(task.minutes ?? 0);
+
+      timeGroup.hidden = currentTaskType !== "time";
+      durationGroup.hidden = currentTaskType !== "duration";
+
+      formTitle.textContent = "퀘스트 수정";
+      deleteTaskButton.hidden = false;
+
+      showScreen(formScreen);
+    }
 
     // 퀘스트 저장
 
@@ -796,10 +791,9 @@
       event.preventDefault();
 
       const name = taskName.value.trim();
-
       if (!name) return;
 
-      let taskData = {
+      const taskData = {
         name,
         type: currentTaskType
       };
@@ -843,19 +837,27 @@
       }
 
       if (editingTaskId) {
-        dailyTasks[selectedDate] = getCurrentTasks().map(task =>
-          task.id === editingTaskId
-            ? { ...task, ...taskData }
-            : task
-        );
+        dailyTasks[selectedDate] = getCurrentTasks().map(task => {
+          if (task.id !== editingTaskId) return task;
+
+          // 유형이 바뀌면 이전 유형의 실제 기록은 초기화
+          if (task.type !== taskData.type) {
+            return {
+              ...task,
+              ...taskData,
+              recordedTime: "",
+              elapsedMs: 0,
+              runningSince: null
+            };
+          }
+
+          return { ...task, ...taskData };
+        });
 
       } else {
         dailyTasks[selectedDate].push({
-          id: Date.now().toString() +
-            Math.random().toString(36).slice(2),
-
+          id: Date.now().toString() + Math.random().toString(36).slice(2),
           ...taskData,
-
           recordedTime: "",
           elapsedMs: 0,
           runningSince: null
@@ -867,51 +869,107 @@
       render();
     });
 
-    // 퀘스트 수정
-
-    function openEditModal(id) {
-      const task = getCurrentTasks().find(task => task.id === id);
-
-      if (!task) return;
-
-      editingTaskId = id;
-
-      currentTaskType =
-        task.type === "duration" ? "duration" : "time";
-
-      taskName.value = task.name;
-
-      timeGroup.hidden = currentTaskType !== "time";
-      durationGroup.hidden = currentTaskType !== "duration";
-
-      taskTime.value = task.time || "00:00";
-      taskHours.value = String(task.hours ?? 1);
-      taskMinutes.value = String(task.minutes ?? 0);
-
-      formTitle.textContent = "퀘스트 수정";
-
-      deleteTaskButton.hidden = false;
-
-      choiceScreen.hidden = true;
-      formScreen.hidden = false;
-
-      modalOverlay.classList.add("show");
-
-      setTimeout(() => {
-        taskName.focus();
-        taskName.select();
-      }, 100);
-    }
-
     // 퀘스트 삭제
 
     deleteTaskButton.addEventListener("click", () => {
       if (!editingTaskId) return;
 
       dailyTasks[selectedDate] =
-        getCurrentTasks().filter(
-          task => task.id !== editingTaskId
-        );
+        getCurrentTasks().filter(task => task.id !== editingTaskId);
+
+      saveTasks();
+      closeModal();
+      render();
+    });
+
+    // 카드 누르면 퀘스트 수정 / 기록 수정 선택
+
+    function openActionMenu(id) {
+      selectedTaskId = id;
+      showScreen(actionScreen);
+    }
+
+    document.getElementById("editTaskChoice").addEventListener("click", () => {
+      if (!selectedTaskId) return;
+      openEditModal(selectedTaskId);
+    });
+
+    // 기록 수정 화면
+
+    function openRecordEditor(id) {
+      const task = findTask(id);
+      if (!task) return;
+
+      selectedTaskId = id;
+
+      document.getElementById("recordTimeGroup").hidden =
+        task.type !== "time";
+
+      document.getElementById("recordDurationGroup").hidden =
+        task.type !== "duration";
+
+      document.getElementById("recordedTimeInput").value =
+        task.recordedTime || "";
+
+      const elapsed = getElapsed(task);
+      const totalMinutes = Math.floor(elapsed / 60000);
+
+      document.getElementById("recordHours").value =
+        Math.floor(totalMinutes / 60);
+
+      document.getElementById("recordMinutes").value =
+        totalMinutes % 60;
+
+      showScreen(recordScreen);
+    }
+
+    document.getElementById("editRecordChoice").addEventListener("click", () => {
+      if (!selectedTaskId) return;
+      openRecordEditor(selectedTaskId);
+    });
+
+    // 기록 저장
+
+    document.getElementById("saveRecordButton").addEventListener("click", () => {
+      const task = findTask(selectedTaskId);
+      if (!task) return;
+
+      if (task.type === "time") {
+        const value = document.getElementById("recordedTimeInput").value;
+
+        if (!value) {
+          alert("실제 기록 시각을 입력해 주세요.");
+          return;
+        }
+
+        task.recordedTime = value;
+
+      } else if (task.type === "duration") {
+        const hoursInput = document.getElementById("recordHours");
+        const minutesInput = document.getElementById("recordMinutes");
+
+        const hours = Number(hoursInput.value);
+        const minutes = Number(minutesInput.value);
+
+        if (
+          hoursInput.value === "" ||
+          minutesInput.value === "" ||
+          !Number.isInteger(hours) ||
+          !Number.isInteger(minutes) ||
+          hours < 0 ||
+          hours > 999 ||
+          minutes < 0 ||
+          minutes > 59
+        ) {
+          alert("실제 기록 시간을 올바르게 입력해 주세요.");
+          return;
+        }
+
+        task.elapsedMs = (hours * 60 + minutes) * 60000;
+
+        // 수동 기록 수정 시 측정은 일시정지 상태로 전환
+        task.runningSince = null;
+      }
 
       saveTasks();
       closeModal();
@@ -926,36 +984,24 @@
       }
 
       if (task.type === "duration") {
-        const hours = Number(task.hours) || 0;
-        const minutes = Number(task.minutes) || 0;
-
-        return `목표 ${hours}시간 ${minutes}분 이상`;
+        return `목표 ${Number(task.hours) || 0}시간 ${Number(task.minutes) || 0}분 이상`;
       }
 
       return "";
     }
 
-    // 실제 시각 표시
-
     function formatClock(date) {
       const hours = String(date.getHours()).padStart(2, "0");
       const minutes = String(date.getMinutes()).padStart(2, "0");
-
       return `${hours}:${minutes}`;
     }
 
-    // 실제 누적 시간 표시
-
     function formatElapsed(ms) {
       const totalMinutes = Math.floor(ms / 60000);
-
       const hours = Math.floor(totalMinutes / 60);
       const minutes = totalMinutes % 60;
-
       return `${hours}시간 ${minutes}분`;
     }
-
-    // 현재 누적 시간 계산
 
     function getElapsed(task) {
       let elapsed = Number(task.elapsedMs) || 0;
@@ -970,10 +1016,7 @@
     // 목표 시각 기록
 
     function recordActualTime(id) {
-      const task = getCurrentTasks().find(
-        task => task.id === id
-      );
-
+      const task = findTask(id);
       if (!task) return;
 
       task.recordedTime = formatClock(new Date());
@@ -982,22 +1025,16 @@
       renderTasks();
     }
 
-    // 목표 시간 재생 / 일시정지
+    // 재생 / 일시정지
 
     function toggleTimer(id) {
-      const task = getCurrentTasks().find(
-        task => task.id === id
-      );
-
+      const task = findTask(id);
       if (!task) return;
 
       if (task.runningSince) {
-        // 일시정지
         task.elapsedMs = getElapsed(task);
         task.runningSince = null;
-
       } else {
-        // 재생 또는 이어서 재생
         task.runningSince = Date.now();
       }
 
@@ -1005,25 +1042,35 @@
       renderTasks();
     }
 
-    // 실제 시간 표시 갱신
+    // 목표 시각 달성 여부
 
-    function updateActualDisplays() {
-      document.querySelectorAll(".quest-item").forEach(item => {
-        const id = item.dataset.taskId;
+    function getTimeStatus(task) {
+      if (!task.recordedTime) return "";
 
-        const task = getCurrentTasks().find(
-          task => task.id === id
-        );
+      // HH:mm 문자열은 같은 날짜 내 시각 비교에 사용
+      return task.recordedTime <= task.time
+        ? "time-success"
+        : "time-failed";
+    }
 
-        if (!task || task.type !== "duration") return;
+    // 목표 시간 달성 여부
 
-        const actual = item.querySelector(".actual");
+    function getDurationStatus(task) {
+      const targetMs =
+        ((Number(task.hours) || 0) * 60 +
+        (Number(task.minutes) || 0)) * 60000;
 
-        if (actual) {
-          actual.textContent =
-            `실제 ${formatElapsed(getElapsed(task))}`;
-        }
-      });
+      const actualMs = getElapsed(task);
+
+      if (actualMs >= targetMs) {
+        return "duration-success";
+      }
+
+      if (task.runningSince) {
+        return "duration-running";
+      }
+
+      return "duration-default";
     }
 
     // 드래그 정렬
@@ -1070,10 +1117,7 @@
 
       if (insertAfter) {
         if (targetItem.nextElementSibling !== dragItem) {
-          questList.insertBefore(
-            dragItem,
-            targetItem.nextElementSibling
-          );
+          questList.insertBefore(dragItem, targetItem.nextElementSibling);
         }
       } else {
         if (targetItem.previousElementSibling !== dragItem) {
@@ -1093,9 +1137,7 @@
             task => task.id === item.dataset.taskId
           );
 
-          if (task) {
-            newOrder.push(task);
-          }
+          if (task) newOrder.push(task);
         });
 
         dailyTasks[selectedDate] = newOrder;
@@ -1117,21 +1159,13 @@
 
     function onPointerDown(event) {
       if (event.target.closest("button")) return;
-
-      if (event.pointerType === "mouse" && event.button !== 0) {
-        return;
-      }
+      if (event.pointerType === "mouse" && event.button !== 0) return;
 
       pressedItem = event.currentTarget;
-
       startX = event.clientX;
       startY = event.clientY;
 
       clearPressTimer();
-
-      try {
-        pressedItem.setPointerCapture(event.pointerId);
-      } catch (error) {}
 
       pressTimer = setTimeout(() => {
         startDrag(pressedItem);
@@ -1155,23 +1189,32 @@
       }
 
       event.preventDefault();
-
       reorderAtPosition(event.clientX, event.clientY);
     }
 
-    function onPointerUp(event) {
-      const item = event.currentTarget;
-
-      try {
-        if (item.hasPointerCapture(event.pointerId)) {
-          item.releasePointerCapture(event.pointerId);
-        }
-      } catch (error) {}
-
+    function onPointerUp() {
       finishDrag();
     }
 
-    // 퀘스트 카드 표시
+    // 재생 아이콘
+
+    function playIcon() {
+      return `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.5c0-.8.9-1.3 1.6-.9l10 6.1c.7.5.7 1.5 0 2l-10 6.1c-.7.4-1.6-.1-1.6-.9z"/>
+        </svg>
+      `;
+    }
+
+    function pauseIcon() {
+      return `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 6v12M16 6v12"/>
+        </svg>
+      `;
+    }
+
+    // 카드 표시
 
     function renderTasks() {
       questList.replaceChildren();
@@ -1180,114 +1223,102 @@
 
       if (tasks.length === 0) {
         const empty = document.createElement("div");
-
         empty.className = "empty";
         empty.textContent = "아직 등록된 퀘스트가 없어요.";
-
         questList.appendChild(empty);
         return;
       }
 
       tasks.forEach(task => {
         const item = document.createElement("div");
-
         item.className = "quest-item";
         item.dataset.taskId = task.id;
 
+        // 카드 배경색
+        if (task.type === "time") {
+          const status = getTimeStatus(task);
+          if (status) item.classList.add(status);
+        }
+
+        if (task.type === "duration") {
+          item.classList.add(getDurationStatus(task));
+        }
+
         // 퀘스트 이름
-
         const name = document.createElement("div");
-
         name.className = "quest-name";
         name.textContent = task.name;
 
-        // 버튼 영역
-
+        // 이름 옆 버튼
         const actions = document.createElement("div");
-
         actions.className = "quest-actions";
 
-        // 목표 시각 퀘스트 기록 버튼
-
         if (task.type === "time") {
-          const recordButton = document.createElement("button");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "record-button";
+          button.textContent = "기록";
+          button.setAttribute("aria-label", "현재 시각 기록");
 
-          recordButton.className = "record-button";
-          recordButton.textContent = "기록";
-          recordButton.type = "button";
-
-          recordButton.addEventListener("click", event => {
+          button.addEventListener("click", event => {
             event.stopPropagation();
             recordActualTime(task.id);
           });
 
-          actions.appendChild(recordButton);
+          actions.appendChild(button);
         }
 
-        // 목표 시간 퀘스트 재생 버튼
-
         if (task.type === "duration") {
-          const timerButton = document.createElement("button");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className =
+            "timer-button" + (task.runningSince ? " running" : "");
 
-          timerButton.className =
-            "timer-button" +
-            (task.runningSince ? " running" : "");
+          button.innerHTML =
+            task.runningSince ? pauseIcon() : playIcon();
 
-          timerButton.textContent =
-            task.runningSince ? "일시정지" : "재생";
+          button.setAttribute(
+            "aria-label",
+            task.runningSince ? "일시정지" : "재생"
+          );
 
-          timerButton.type = "button";
-
-          timerButton.addEventListener("click", event => {
+          button.addEventListener("click", event => {
             event.stopPropagation();
             toggleTimer(task.id);
           });
 
-          actions.appendChild(timerButton);
+          actions.appendChild(button);
         }
 
         // 목표 / 실제 기록
-
         const target = document.createElement("div");
-
         target.className = "quest-target";
 
         const targetLine = document.createElement("div");
-
         targetLine.textContent = getTargetText(task);
 
         const actualLine = document.createElement("div");
-
         actualLine.className = "actual";
 
         if (task.type === "time") {
-          actualLine.textContent =
-            task.recordedTime
-              ? `실제 ${task.recordedTime}`
-              : "실제 --:--";
-
+          actualLine.textContent = task.recordedTime
+            ? `실제 ${task.recordedTime}`
+            : "실제 --:--";
         } else if (task.type === "duration") {
           actualLine.textContent =
             `실제 ${formatElapsed(getElapsed(task))}`;
-
-        } else {
-          actualLine.textContent = "";
         }
 
         target.append(targetLine, actualLine);
-
         item.append(name, actions, target);
 
-        // 카드 클릭: 수정
-
+        // 카드 클릭
         item.addEventListener("click", () => {
           if (suppressClick || dragStarted) return;
-
-          openEditModal(task.id);
+          openActionMenu(task.id);
         });
 
-        // 드래그 이벤트
-
+        // 드래그
         item.addEventListener("pointerdown", onPointerDown);
         item.addEventListener("pointermove", onPointerMove);
         item.addEventListener("pointerup", onPointerUp);
@@ -1301,11 +1332,37 @@
       });
     }
 
-    // 전체 화면 갱신
+    // 전체 갱신
 
     function render() {
       renderDate();
       renderTasks();
+    }
+
+    // 실제 시간 표시 갱신
+
+    function updateActualDisplays() {
+      document.querySelectorAll(".quest-item").forEach(item => {
+        const task = findTask(item.dataset.taskId);
+
+        if (!task || task.type !== "duration") return;
+
+        const actual = item.querySelector(".actual");
+
+        if (actual) {
+          actual.textContent =
+            `실제 ${formatElapsed(getElapsed(task))}`;
+        }
+
+        // 목표 시간에 도달하면 초록색으로 변경
+        item.classList.remove(
+          "duration-success",
+          "duration-running",
+          "duration-default"
+        );
+
+        item.classList.add(getDurationStatus(task));
+      });
     }
 
     // 날짜 스와이프
@@ -1321,7 +1378,6 @@
 
       touchStartX = event.touches[0].clientX;
       touchStartY = event.touches[0].clientY;
-
     }, { passive: true });
 
     app.addEventListener("touchend", event => {
@@ -1338,28 +1394,15 @@
         Math.abs(diffX) > 65 &&
         Math.abs(diffX) > Math.abs(diffY) * 1.3
       ) {
-        if (diffX < 0) {
-          changeDate(1);
-        } else {
-          changeDate(-1);
-        }
+        changeDate(diffX < 0 ? 1 : -1);
       }
-
     }, { passive: true });
-
-    // ESC 키
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeModal();
-      }
-    });
 
     // 최초 실행
 
     render();
 
-    // 실제 시간 1초마다 갱신
+    // 1초마다 시간 표시 갱신
 
     setInterval(() => {
       updateActualDisplays();
