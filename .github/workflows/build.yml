@@ -43,6 +43,30 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Configure WebView cache
+        run: |
+          FILE="android/app/src/main/java/com/myquest/app/MainActivity.java"
+          mkdir -p "$(dirname "$FILE")"
+          cat > "$FILE" <<'EOF'
+          package com.myquest.app;
+
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  getBridge().getWebView().clearCache(true);
+
+                  WebSettings settings = getBridge().getWebView().getSettings();
+                  settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+              }
+          }
+          EOF
+
       - name: Build APK
         run: |
           cd android
