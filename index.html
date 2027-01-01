@@ -75,14 +75,14 @@
       font-weight: 800;
     }
 
-    /* 퀘스트 성공 막대 */
+    /* 퀘스트 성공률 */
 
     .progress-section {
-      margin-top: 25px;
-      padding: 15px 17px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 15px rgba(30,30,60,0.035);
+      margin-top: 8px;
+      padding: 5px 0 0;
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .progress-header {
@@ -90,7 +90,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 11px;
+      margin-bottom: 9px;
     }
 
     .progress-title {
@@ -126,7 +126,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 9px;
+      margin-top: 7px;
       font-size: 11px;
       font-weight: 650;
       color: #89869b;
@@ -139,15 +139,15 @@
     /* 퀘스트 카드 */
 
     .quest-list {
-      margin-top: 20px;
+      margin-top: 15px;
     }
 
     .quest-item {
       display: flex;
       align-items: center;
       gap: 5px;
-      min-height: 88px;
-      padding: 18px 17px;
+      min-height: 59px;
+      padding: 10px 17px;
       margin-bottom: 10px;
       background: white;
       border-radius: 16px;
@@ -248,7 +248,7 @@
       font-weight: 650;
       color: #89869b;
       text-align: right;
-      line-height: 1.7;
+      line-height: 1.5;
       pointer-events: none;
       overflow-wrap: anywhere;
     }
@@ -473,6 +473,7 @@
         padding-left: 12px;
         padding-right: 12px;
         gap: 3px;
+        min-height: 59px;
       }
 
       .quest-name {
@@ -510,10 +511,10 @@
       </div>
     </header>
 
-    <!-- 퀘스트 성공 막대 -->
+    <!-- 퀘스트 성공률 -->
     <section class="progress-section" aria-label="퀘스트 성공률">
       <div class="progress-header">
-        <div class="progress-title">오늘의 퀘스트 성공률</div>
+        <div class="progress-title">퀘스트 성공률</div>
         <div class="progress-percent" id="progressPercent">0%</div>
       </div>
 
@@ -960,6 +961,18 @@
       render();
     }
 
+    // 시간 계산
+
+    function getElapsed(task) {
+      let elapsed = Number(task.elapsedMs) || 0;
+
+      if (task.runningSince) {
+        elapsed += Math.max(0, Date.now() - task.runningSince);
+      }
+
+      return elapsed;
+    }
+
     // 성공 여부 및 성공 막대
 
     function isTaskSuccessful(task) {
@@ -1199,18 +1212,6 @@
       .addEventListener("click", () => {
         if (selectedTaskId) openEditModal(selectedTaskId);
       });
-
-    // 시간 계산
-
-    function getElapsed(task) {
-      let elapsed = Number(task.elapsedMs) || 0;
-
-      if (task.runningSince) {
-        elapsed += Math.max(0, Date.now() - task.runningSince);
-      }
-
-      return elapsed;
-    }
 
     // 기록 수정
 
@@ -1701,7 +1702,6 @@
         item.classList.add(getDurationStatus(task));
       });
 
-      // 타이머가 목표 시간에 도달하면 성공률도 갱신
       renderProgress();
     }
 
