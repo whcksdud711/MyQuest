@@ -16,8 +16,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #f7f7fb;
       color: #24243a;
       -webkit-tap-highlight-color: transparent;
@@ -32,17 +31,16 @@
       max-width: 480px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 55px 18px 110px;
-      padding-top: calc(55px + env(safe-area-inset-top));
+      padding: calc(55px + env(safe-area-inset-top)) 18px 110px;
     }
 
-    /* 날짜 */
+    /* 날짜와 성공률 */
 
     .date-header {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-wrap: nowrap;
+      gap: 8px;
       padding: 8px 0;
       user-select: none;
     }
@@ -52,18 +50,21 @@
       font-weight: 800;
       letter-spacing: -1.2px;
       line-height: 1.4;
+      white-space: nowrap;
     }
 
     .date-right {
       display: flex;
       align-items: center;
       gap: 9px;
+      flex: none;
     }
 
     .weekday {
       font-size: 17px;
       font-weight: 650;
       color: #77758c;
+      white-space: nowrap;
     }
 
     .today-label {
@@ -75,27 +76,13 @@
       font-weight: 800;
     }
 
-    /* 퀘스트 성공률 */
-
-    .progress-section {
-      margin-top: 0;
-      padding: 0;
-      background: transparent;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    .progress-header {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      margin-bottom: 9px;
-    }
-
     .progress-numbers {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-left: auto;
+      white-space: nowrap;
+      flex: none;
     }
 
     .progress-count {
@@ -110,6 +97,11 @@
       font-weight: 850;
       color: #4778e8;
       font-variant-numeric: tabular-nums;
+    }
+
+    .progress-section {
+      margin-top: 12px;
+      padding: 0;
     }
 
     .progress-track {
@@ -155,10 +147,7 @@
       background: #e5f5e9;
     }
 
-    .quest-item.time-failed {
-      background: #fbe9e9;
-    }
-
+    .quest-item.time-failed,
     .quest-item.duration-default {
       background: #fbe9e9;
     }
@@ -272,25 +261,22 @@
       justify-content: center;
       cursor: pointer;
       z-index: 5;
+      background: white;
+      color: #4778e8;
+      box-shadow: 0 6px 20px rgba(30,30,60,0.10);
     }
 
     /* 퀘스트 추가 - 왼쪽 */
 
     .add-floating {
       left: max(24px, calc((100vw - 480px) / 2 + 24px));
-      background: white;
-      color: #4778e8;
       font-size: 34px;
-      box-shadow: 0 6px 20px rgba(30,30,60,0.10);
     }
 
     /* 일기 작성 - 오른쪽 */
 
     .diary-floating {
       right: max(24px, calc((100vw - 480px) / 2 + 24px));
-      background: white;
-      color: #4778e8;
-      box-shadow: 0 6px 20px rgba(30,30,60,0.10);
     }
 
     .diary-floating svg {
@@ -458,11 +444,37 @@
 
     @media (max-width: 380px) {
       .date {
-        font-size: 25px;
+        font-size: 23px;
+        letter-spacing: -1.2px;
       }
 
       .weekday {
-        font-size: 15px;
+        font-size: 13px;
+      }
+
+      .date-header {
+        gap: 5px;
+      }
+
+      .date-right {
+        gap: 5px;
+      }
+
+      .today-label {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+
+      .progress-numbers {
+        gap: 5px;
+      }
+
+      .progress-count {
+        font-size: 13px;
+      }
+
+      .progress-percent {
+        font-size: 16px;
       }
 
       .quest-item {
@@ -498,6 +510,7 @@
 
   <main class="app" id="app">
 
+    <!-- 날짜와 성공률을 같은 줄에 표시 -->
     <header class="date-header">
       <div class="date" id="dateText"></div>
 
@@ -505,17 +518,15 @@
         <div class="weekday" id="weekdayText"></div>
         <div class="today-label" id="todayLabel">today</div>
       </div>
+
+      <div class="progress-numbers">
+        <span class="progress-count" id="progressSuccessCount">0/0</span>
+        <span class="progress-percent" id="progressPercent">0%</span>
+      </div>
     </header>
 
-    <!-- 퀘스트 성공률 -->
+    <!-- 성공률 막대 -->
     <section class="progress-section" aria-label="퀘스트 성공률">
-      <div class="progress-header">
-        <div class="progress-numbers">
-          <span class="progress-count" id="progressSuccessCount">0/0</span>
-          <span class="progress-percent" id="progressPercent">0%</span>
-        </div>
-      </div>
-
       <div
         class="progress-track"
         id="progressTrack"
@@ -533,14 +544,14 @@
 
   </main>
 
-  <!-- 퀘스트 추가 버튼 - 왼쪽 -->
+  <!-- 퀘스트 추가 버튼 -->
   <button
     class="add-floating"
     id="openAddButton"
     aria-label="퀘스트 추가"
   >+</button>
 
-  <!-- 일기 작성 버튼 - 오른쪽 -->
+  <!-- 일기 작성 버튼 -->
   <button
     class="diary-floating"
     id="openDiaryButton"
@@ -782,7 +793,6 @@
   </div>
 
   <script>
-
     const STORAGE_KEY = "myquest_daily_tasks_v2";
     const DIARY_STORAGE_KEY = "myquest_daily_diary_v1";
 
@@ -790,7 +800,6 @@
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
-
       return `${year}-${month}-${day}`;
     }
 
@@ -868,7 +877,6 @@
         });
 
         return parsed;
-
       } catch (error) {
         console.error("퀘스트 데이터 불러오기 오류:", error);
         return {};
@@ -899,7 +907,6 @@
         }
 
         return {};
-
       } catch (error) {
         console.error("일기 데이터 불러오기 오류:", error);
         return {};
@@ -967,7 +974,6 @@
     function isTaskSuccessful(task) {
       if (task.type === "time") {
         if (!task.recordedTime || !task.time) return false;
-
         return task.recordedTime <= task.time;
       }
 
@@ -988,7 +994,6 @@
     function renderProgress() {
       const tasks = getCurrentTasks();
       const total = tasks.length;
-
       const success = tasks.filter(isTaskSuccessful).length;
 
       const percent = total === 0
@@ -997,7 +1002,6 @@
 
       progressPercent.textContent = `${percent}%`;
       progressFill.style.width = `${percent}%`;
-
       progressSuccessCount.textContent = `${success}/${total}`;
 
       progressTrack.setAttribute("aria-valuenow", percent);
@@ -1120,7 +1124,6 @@
         taskData.time = taskTime.value;
         taskData.hours = 0;
         taskData.minutes = 0;
-
       } else {
         const hours = Number(taskHours.value);
         const minutes = Number(taskMinutes.value);
@@ -1163,7 +1166,6 @@
 
           return { ...task, ...taskData };
         });
-
       } else {
         dailyTasks[selectedDate].push({
           id: Date.now().toString() +
@@ -1251,7 +1253,6 @@
           }
 
           task.recordedTime = value;
-
         } else if (task.type === "duration") {
           const hoursInput = document.getElementById("recordHours");
           const minutesInput = document.getElementById("recordMinutes");
@@ -1385,8 +1386,6 @@
     let pressedItem = null;
     let dragItem = null;
     let dragStarted = false;
-    let startX = 0;
-    let startY = 0;
     let suppressClick = false;
 
     function clearPressTimer() {
@@ -1402,7 +1401,6 @@
       dragItem = item;
       dragStarted = true;
       suppressClick = true;
-
       item.classList.add("dragging");
 
       if (navigator.vibrate) {
@@ -1419,7 +1417,6 @@
       if (!targetItem || targetItem === dragItem) return;
 
       const rect = targetItem.getBoundingClientRect();
-
       const insertAfter = y > rect.top + rect.height / 2;
 
       if (insertAfter) {
@@ -1470,9 +1467,6 @@
 
       pressedItem = event.currentTarget;
 
-      startX = event.touches[0].clientX;
-      startY = event.touches[0].clientY;
-
       clearPressTimer();
 
       pressTimer = setTimeout(() => {
@@ -1486,7 +1480,6 @@
       event.preventDefault();
 
       const touch = event.touches[0];
-
       reorderAtPosition(touch.clientX, touch.clientY);
     }
 
@@ -1500,9 +1493,6 @@
 
       pressedItem = event.currentTarget;
 
-      startX = event.clientX;
-      startY = event.clientY;
-
       clearPressTimer();
 
       pressTimer = setTimeout(() => {
@@ -1514,7 +1504,6 @@
       if (!pressedItem || !dragStarted) return;
 
       event.preventDefault();
-
       reorderAtPosition(event.clientX, event.clientY);
     }
 
@@ -1528,7 +1517,6 @@
 
     document.addEventListener("touchend", onTouchEnd);
     document.addEventListener("touchcancel", onTouchEnd);
-
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseup", onMouseUp);
 
@@ -1559,10 +1547,8 @@
 
       if (tasks.length === 0) {
         const empty = document.createElement("div");
-
         empty.className = "empty";
         empty.textContent = "아직 등록된 퀘스트가 없어요.";
-
         questList.appendChild(empty);
         return;
       }
@@ -1706,20 +1692,14 @@
         const date = new Date(selectedDate + "T12:00:00");
 
         const weekdays = [
-          "일요일",
-          "월요일",
-          "화요일",
-          "수요일",
-          "목요일",
-          "금요일",
-          "토요일"
+          "일요일", "월요일", "화요일", "수요일",
+          "목요일", "금요일", "토요일"
         ];
 
         diaryTitle.textContent =
           `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${weekdays[date.getDay()]}`;
 
         diaryContent.value = diaryData[selectedDate] || "";
-
         diaryOverlay.classList.add("show");
       });
 
