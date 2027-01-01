@@ -9,9 +9,7 @@
   <link rel="manifest" href="./manifest.json">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -22,9 +20,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button, input, textarea {
-      font-family: inherit;
-    }
+    button, input, textarea { font-family: inherit; }
 
     .app {
       width: 100%;
@@ -99,10 +95,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .progress-section {
-      margin-top: 12px;
-      padding: 0;
-    }
+    .progress-section { margin-top: 12px; }
 
     .progress-track {
       width: 100%;
@@ -120,11 +113,66 @@
       transition: width 0.35s ease;
     }
 
+    /* 우측 상단 메뉴 */
+
+    .top-menu-wrap {
+      position: relative;
+      flex: none;
+      margin-left: 2px;
+    }
+
+    .top-menu-button {
+      width: 30px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #77758c;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .top-menu-button:active {
+      background: #e9eaf0;
+    }
+
+    .menu-panel {
+      display: none;
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: 155px;
+      padding: 7px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(30,30,60,0.15);
+      z-index: 8;
+    }
+
+    .menu-panel.show { display: block; }
+
+    .menu-item {
+      display: block;
+      width: 100%;
+      padding: 13px 11px;
+      border: none;
+      border-radius: 9px;
+      background: white;
+      color: #24243a;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-item:active { background: #f1f3fa; }
+
     /* 퀘스트 카드 */
 
-    .quest-list {
-      margin-top: 15px;
-    }
+    .quest-list { margin-top: 15px; }
 
     .quest-item {
       display: flex;
@@ -143,18 +191,12 @@
     }
 
     .quest-item.time-success,
-    .quest-item.duration-success {
-      background: #e5f5e9;
-    }
+    .quest-item.duration-success { background: #e5f5e9; }
 
     .quest-item.time-failed,
-    .quest-item.duration-default {
-      background: #fbe9e9;
-    }
+    .quest-item.duration-default { background: #fbe9e9; }
 
-    .quest-item.duration-running {
-      background: #fff3ce;
-    }
+    .quest-item.duration-running { background: #fff3ce; }
 
     .quest-name {
       flex: 0 1 auto;
@@ -193,15 +235,10 @@
       flex: none;
     }
 
-    .record-button {
-      font-size: 12px;
-      font-weight: 800;
-    }
+    .record-button { font-size: 12px; font-weight: 800; }
 
     .record-button:active,
-    .timer-button:active {
-      background: rgba(71,120,232,0.10);
-    }
+    .timer-button:active { background: rgba(71,120,232,0.10); }
 
     .timer-button svg {
       width: 23px;
@@ -209,9 +246,7 @@
       fill: currentColor;
     }
 
-    .timer-button.running {
-      color: #c34c4c;
-    }
+    .timer-button.running { color: #c34c4c; }
 
     .timer-button.running svg {
       fill: none;
@@ -266,23 +301,16 @@
       box-shadow: 0 6px 20px rgba(30,30,60,0.10);
     }
 
-    /* 퀘스트 추가 - 왼쪽 */
-
     .add-floating {
       left: max(24px, calc((100vw - 480px) / 2 + 24px));
       font-size: 34px;
     }
 
-    /* 일기 작성 - 오른쪽 */
-
     .diary-floating {
       right: max(24px, calc((100vw - 480px) / 2 + 24px));
     }
 
-    .diary-floating svg {
-      width: 26px;
-      height: 26px;
-    }
+    .diary-floating svg { width: 26px; height: 26px; }
 
     /* 모달 */
 
@@ -297,9 +325,7 @@
       z-index: 10;
     }
 
-    .modal-overlay.show {
-      display: flex;
-    }
+    .modal-overlay.show { display: flex; }
 
     .modal {
       width: 100%;
@@ -333,9 +359,7 @@
       cursor: pointer;
     }
 
-    .form-group {
-      margin-bottom: 20px;
-    }
+    .form-group { margin-bottom: 20px; }
 
     .form-label {
       display: block;
@@ -357,9 +381,7 @@
     }
 
     .form-input:focus,
-    .diary-textarea:focus {
-      border-color: #4778e8;
-    }
+    .diary-textarea:focus { border-color: #4778e8; }
 
     .duration-inputs {
       display: flex;
@@ -375,9 +397,7 @@
       min-width: 0;
     }
 
-    .duration-field .form-input {
-      min-width: 0;
-    }
+    .duration-field .form-input { min-width: 0; }
 
     .duration-unit {
       font-size: 14px;
@@ -404,20 +424,9 @@
       cursor: pointer;
     }
 
-    .delete-button {
-      background: #fae8e8;
-      color: #c34c4c;
-    }
-
-    .cancel-button {
-      background: #f3f2f7;
-      color: #77758c;
-    }
-
-    .save-button {
-      background: #4778e8;
-      color: white;
-    }
+    .delete-button { background: #fae8e8; color: #c34c4c; }
+    .cancel-button { background: #f3f2f7; color: #77758c; }
+    .save-button { background: #4778e8; color: white; }
 
     /* 일기 */
 
@@ -434,6 +443,73 @@
       outline: none;
     }
 
+    /* 일기 모아보기 화면 */
+
+    .archive-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      overflow-y: auto;
+      background: #f7f7fb;
+      padding: calc(25px + env(safe-area-inset-top)) 20px calc(35px + env(safe-area-inset-bottom));
+    }
+
+    .archive-overlay.show { display: block; }
+
+    .archive-page {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .archive-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .archive-title {
+      font-size: 24px;
+      font-weight: 850;
+    }
+
+    .archive-close {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: white;
+      color: #4778e8;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .diary-entry {
+      padding: 18px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 4px 15px rgba(30,30,60,0.035);
+    }
+
+    .diary-entry-date {
+      margin-bottom: 10px;
+      color: #4778e8;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .diary-entry-content {
+      color: #343449;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
     .empty {
       text-align: center;
       color: #aaa8b7;
@@ -448,34 +524,18 @@
         letter-spacing: -1.2px;
       }
 
-      .weekday {
-        font-size: 13px;
-      }
-
-      .date-header {
-        gap: 5px;
-      }
-
-      .date-right {
-        gap: 5px;
-      }
+      .weekday { font-size: 13px; }
+      .date-header { gap: 5px; }
+      .date-right { gap: 5px; }
 
       .today-label {
         padding: 5px 8px;
         font-size: 11px;
       }
 
-      .progress-numbers {
-        gap: 5px;
-      }
-
-      .progress-count {
-        font-size: 13px;
-      }
-
-      .progress-percent {
-        font-size: 16px;
-      }
+      .progress-numbers { gap: 5px; }
+      .progress-count { font-size: 13px; }
+      .progress-percent { font-size: 16px; }
 
       .quest-item {
         padding-left: 12px;
@@ -489,14 +549,10 @@
         max-width: 43%;
       }
 
-      .quest-actions {
-        gap: 0;
-      }
+      .quest-actions { gap: 0; }
 
       .record-button,
-      .timer-button {
-        width: 30px;
-      }
+      .timer-button { width: 30px; }
 
       .quest-target {
         min-width: 92px;
@@ -510,7 +566,6 @@
 
   <main class="app" id="app">
 
-    <!-- 날짜와 성공률을 같은 줄에 표시 -->
     <header class="date-header">
       <div class="date" id="dateText"></div>
 
@@ -523,9 +578,26 @@
         <span class="progress-count" id="progressSuccessCount">0/0</span>
         <span class="progress-percent" id="progressPercent">0%</span>
       </div>
+
+      <div class="top-menu-wrap">
+        <button
+          class="top-menu-button"
+          id="topMenuButton"
+          type="button"
+          aria-label="메뉴 열기"
+        >⋯</button>
+
+        <div class="menu-panel" id="menuPanel">
+          <button class="menu-item" id="openDiaryArchive" type="button">
+            일기 모아보기
+          </button>
+          <button class="menu-item" id="copyQuestsButton" type="button">
+            퀘스트 복사
+          </button>
+        </div>
+      </div>
     </header>
 
-    <!-- 성공률 막대 -->
     <section class="progress-section" aria-label="퀘스트 성공률">
       <div
         class="progress-track"
@@ -541,7 +613,6 @@
     </section>
 
     <section class="quest-list" id="questList"></section>
-
   </main>
 
   <!-- 퀘스트 추가 버튼 -->
@@ -597,7 +668,6 @@
         <div class="modal-title" id="formTitle">퀘스트 추가</div>
 
         <form id="taskForm">
-
           <div class="form-group">
             <label class="form-label" for="taskName">퀘스트 이름</label>
             <input
@@ -665,11 +735,8 @@
               type="button"
             >취소</button>
 
-            <button class="save-button" type="submit">
-              저장
-            </button>
+            <button class="save-button" type="submit">저장</button>
           </div>
-
         </form>
       </section>
 
@@ -698,7 +765,6 @@
           <label class="form-label" for="recordedTimeInput">
             실제 기록 시각
           </label>
-
           <input
             class="form-input"
             id="recordedTimeInput"
@@ -762,11 +828,10 @@
     </div>
   </div>
 
-  <!-- 일기 모달 -->
+  <!-- 일기 작성 모달 -->
 
   <div class="modal-overlay" id="diaryOverlay">
     <div class="modal">
-
       <div class="modal-title" id="diaryTitle"></div>
 
       <textarea
@@ -788,7 +853,25 @@
           type="button"
         >저장</button>
       </div>
+    </div>
+  </div>
 
+  <!-- 일기 모아보기 화면 -->
+
+  <div class="archive-overlay" id="archiveOverlay">
+    <div class="archive-page">
+      <header class="archive-header">
+        <div class="archive-title">일기 모아보기</div>
+
+        <button
+          class="archive-close"
+          id="closeArchiveButton"
+          type="button"
+          aria-label="닫기"
+        >×</button>
+      </header>
+
+      <section id="diaryArchiveList"></section>
     </div>
   </div>
 
@@ -842,6 +925,22 @@
 
     const formTitle = document.getElementById("formTitle");
     const deleteTaskButton = document.getElementById("deleteTaskButton");
+
+    // 날짜 이름
+
+    function getWeekday(dateKey) {
+      const date = new Date(dateKey + "T12:00:00");
+      const weekdays = [
+        "일요일", "월요일", "화요일", "수요일",
+        "목요일", "금요일", "토요일"
+      ];
+      return weekdays[date.getDay()];
+    }
+
+    function formatDateTitle(dateKey) {
+      const date = new Date(dateKey + "T12:00:00");
+      return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${getWeekday(dateKey)}`;
+    }
 
     // 퀘스트 데이터
 
@@ -936,15 +1035,10 @@
     function renderDate() {
       const date = new Date(selectedDate + "T12:00:00");
 
-      const weekdays = [
-        "일요일", "월요일", "화요일", "수요일",
-        "목요일", "금요일", "토요일"
-      ];
-
       dateText.textContent =
         `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
 
-      weekdayText.textContent = weekdays[date.getDay()];
+      weekdayText.textContent = getWeekday(selectedDate);
 
       todayLabel.style.display =
         selectedDate === today ? "inline-block" : "none";
@@ -957,7 +1051,7 @@
       render();
     }
 
-    // 시간 계산
+    // 성공률
 
     function getElapsed(task) {
       let elapsed = Number(task.elapsedMs) || 0;
@@ -968,8 +1062,6 @@
 
       return elapsed;
     }
-
-    // 퀘스트 성공 여부
 
     function isTaskSuccessful(task) {
       if (task.type === "time") {
@@ -988,8 +1080,6 @@
 
       return false;
     }
-
-    // 성공률 표시
 
     function renderProgress() {
       const tasks = getCurrentTasks();
@@ -1010,6 +1100,132 @@
         `${percent}%, ${success}개 성공, 전체 ${total}개`
       );
     }
+
+    // 우측 상단 메뉴
+
+    const topMenuButton = document.getElementById("topMenuButton");
+    const menuPanel = document.getElementById("menuPanel");
+
+    function closeTopMenu() {
+      menuPanel.classList.remove("show");
+    }
+
+    topMenuButton.addEventListener("click", event => {
+      event.stopPropagation();
+      menuPanel.classList.toggle("show");
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".top-menu-wrap")) {
+        closeTopMenu();
+      }
+    });
+
+    // 일기 모아보기
+
+    const archiveOverlay = document.getElementById("archiveOverlay");
+    const diaryArchiveList = document.getElementById("diaryArchiveList");
+
+    function renderDiaryArchive() {
+      diaryArchiveList.replaceChildren();
+
+      const entries = Object.entries(diaryData)
+        .filter(([date, content]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          typeof content === "string" &&
+          content.trim() !== ""
+        )
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "아직 작성된 일기가 없어요.";
+        diaryArchiveList.appendChild(empty);
+        return;
+      }
+
+      entries.forEach(([date, content]) => {
+        const entry = document.createElement("article");
+        entry.className = "diary-entry";
+
+        const heading = document.createElement("div");
+        heading.className = "diary-entry-date";
+        heading.textContent = formatDateTitle(date);
+
+        const body = document.createElement("div");
+        body.className = "diary-entry-content";
+        body.textContent = content;
+
+        entry.append(heading, body);
+        diaryArchiveList.appendChild(entry);
+      });
+    }
+
+    document.getElementById("openDiaryArchive")
+      .addEventListener("click", () => {
+        closeTopMenu();
+        renderDiaryArchive();
+        archiveOverlay.classList.add("show");
+      });
+
+    document.getElementById("closeArchiveButton")
+      .addEventListener("click", () => {
+        archiveOverlay.classList.remove("show");
+      });
+
+    // 퀘스트 복사
+
+    document.getElementById("copyQuestsButton")
+      .addEventListener("click", () => {
+        closeTopMenu();
+
+        const sourceTasks = getCurrentTasks();
+
+        if (sourceTasks.length === 0) {
+          alert("복사할 퀘스트가 없어요.");
+          return;
+        }
+
+        const nextDate = new Date(selectedDate + "T12:00:00");
+        nextDate.setDate(nextDate.getDate() + 1);
+
+        const nextDateKey = getDateKey(nextDate);
+
+        const confirmed = confirm(
+          `${formatDateTitle(selectedDate)}의 퀘스트 ${sourceTasks.length}개를\n` +
+          `${formatDateTitle(nextDateKey)}에 복사할까요?\n\n` +
+          "다음 날에 이미 있는 퀘스트는 유지되고,\n" +
+          "복사되는 퀘스트의 기록은 초기화됩니다."
+        );
+
+        if (!confirmed) return;
+
+        if (!dailyTasks[nextDateKey]) {
+          dailyTasks[nextDateKey] = [];
+        }
+
+        const copiedTasks = sourceTasks.map(task => ({
+          id: Date.now().toString() +
+            Math.random().toString(36).slice(2),
+          name: task.name,
+          type: task.type,
+          time: task.time || "",
+          hours: Number(task.hours) || 0,
+          minutes: Number(task.minutes) || 0,
+          recordedTime: "",
+          elapsedMs: 0,
+          runningSince: null
+        }));
+
+        dailyTasks[nextDateKey].push(...copiedTasks);
+
+        saveTasks();
+
+        alert(
+          `${formatDateTitle(nextDateKey)}에 퀘스트 ${copiedTasks.length}개를 복사했어요.`
+        );
+      });
 
     // 모달
 
@@ -1403,9 +1619,7 @@
       suppressClick = true;
       item.classList.add("dragging");
 
-      if (navigator.vibrate) {
-        navigator.vibrate(35);
-      }
+      if (navigator.vibrate) navigator.vibrate(35);
     }
 
     function reorderAtPosition(x, y) {
@@ -1448,9 +1662,7 @@
         saveTasks();
       }
 
-      if (dragItem) {
-        dragItem.classList.remove("dragging");
-      }
+      if (dragItem) dragItem.classList.remove("dragging");
 
       dragItem = null;
       pressedItem = null;
@@ -1689,16 +1901,7 @@
 
     document.getElementById("openDiaryButton")
       .addEventListener("click", () => {
-        const date = new Date(selectedDate + "T12:00:00");
-
-        const weekdays = [
-          "일요일", "월요일", "화요일", "수요일",
-          "목요일", "금요일", "토요일"
-        ];
-
-        diaryTitle.textContent =
-          `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${weekdays[date.getDay()]}`;
-
+        diaryTitle.textContent = formatDateTitle(selectedDate);
         diaryContent.value = diaryData[selectedDate] || "";
         diaryOverlay.classList.add("show");
       });
@@ -1714,15 +1917,11 @@
       .addEventListener("click", () => {
         diaryData[selectedDate] = diaryContent.value;
 
-        if (saveDiary()) {
-          closeDiary();
-        }
+        if (saveDiary()) closeDiary();
       });
 
     diaryOverlay.addEventListener("click", event => {
-      if (event.target === diaryOverlay) {
-        closeDiary();
-      }
+      if (event.target === diaryOverlay) closeDiary();
     });
 
     // 날짜 스와이프
@@ -1735,6 +1934,7 @@
     app.addEventListener("touchstart", event => {
       if (modalOverlay.classList.contains("show")) return;
       if (diaryOverlay.classList.contains("show")) return;
+      if (archiveOverlay.classList.contains("show")) return;
       if (event.touches.length !== 1) return;
 
       touchStartX = event.touches[0].clientX;
@@ -1744,6 +1944,7 @@
     app.addEventListener("touchend", event => {
       if (modalOverlay.classList.contains("show")) return;
       if (diaryOverlay.classList.contains("show")) return;
+      if (archiveOverlay.classList.contains("show")) return;
       if (event.changedTouches.length !== 1) return;
 
       const endX = event.changedTouches[0].clientX;
