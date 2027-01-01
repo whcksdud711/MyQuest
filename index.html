@@ -1677,10 +1677,18 @@
 
         const date = new Date(selectedDate + "T12:00:00");
 
+        const weekdays = [
+          "일요일",
+          "월요일",
+          "화요일",
+          "수요일",
+          "목요일",
+          "금요일",
+          "토요일"
+        ];
+
         diaryTitle.textContent =
-          selectedDate === today
-            ? "오늘의 일기"
-            : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 일기`;
+          `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${weekdays[date.getDay()]}`;
 
         diaryContent.value =
           diaryData[selectedDate] || "";
