@@ -23,7 +23,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button, input {
+    button, input, textarea {
       font-family: inherit;
     }
 
@@ -114,8 +114,6 @@
       background: #fff3ce;
     }
 
-    /* 퀘스트 이름 */
-
     .quest-name {
       flex: 0 1 auto;
       min-width: 0;
@@ -127,8 +125,6 @@
       text-align: left;
       pointer-events: none;
     }
-
-    /* 이름 바로 옆 버튼 */
 
     .quest-actions {
       display: flex;
@@ -182,8 +178,6 @@
       stroke-linecap: round;
     }
 
-    /* 목표 및 실제 기록 */
-
     .quest-target {
       flex: none;
       min-width: 105px;
@@ -207,25 +201,41 @@
       opacity: 0.45;
     }
 
-    /* 퀘스트 추가 버튼 */
+    /* 하단 버튼 */
 
-    .add-floating {
+    .add-floating,
+    .diary-floating {
       position: fixed;
-      right: max(24px, calc((100vw - 480px) / 2 + 24px));
       bottom: calc(65px + env(safe-area-inset-bottom));
       width: 62px;
       height: 62px;
       border: none;
       border-radius: 50%;
-      background: #7565e8;
-      color: white;
-      font-size: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 20px rgba(117,101,232,0.35);
       cursor: pointer;
       z-index: 5;
+    }
+
+    .add-floating {
+      right: max(24px, calc((100vw - 480px) / 2 + 24px));
+      background: #7565e8;
+      color: white;
+      font-size: 34px;
+      box-shadow: 0 6px 20px rgba(117,101,232,0.35);
+    }
+
+    .diary-floating {
+      left: max(24px, calc((100vw - 480px) / 2 + 24px));
+      background: white;
+      color: #7565e8;
+      box-shadow: 0 6px 20px rgba(30,30,60,0.10);
+    }
+
+    .diary-floating svg {
+      width: 26px;
+      height: 26px;
     }
 
     /* 모달 */
@@ -300,7 +310,8 @@
       outline: none;
     }
 
-    .form-input:focus {
+    .form-input:focus,
+    .diary-textarea:focus {
       border-color: #7565e8;
     }
 
@@ -360,6 +371,21 @@
     .save-button {
       background: #7565e8;
       color: white;
+    }
+
+    /* 일기 */
+
+    .diary-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 15px;
+      border: 1.5px solid #e5e2ef;
+      border-radius: 13px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #24243a;
+      resize: vertical;
+      outline: none;
     }
 
     .empty {
@@ -424,20 +450,38 @@
 
   </main>
 
+  <!-- 일기 작성 버튼 -->
+  <button
+    class="diary-floating"
+    id="openDiaryButton"
+    aria-label="일기 작성"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+    </svg>
+  </button>
+
+  <!-- 퀘스트 추가 버튼 -->
   <button
     class="add-floating"
     id="openAddButton"
     aria-label="퀘스트 추가"
   >+</button>
 
-  <!-- 모달 -->
+  <!-- 퀘스트 및 일기 모달 -->
 
   <div class="modal-overlay" id="modalOverlay">
-
     <div class="modal">
 
       <!-- 추가 방식 선택 -->
-
       <section id="choiceScreen">
 
         <div class="modal-title">퀘스트 추가</div>
@@ -526,17 +570,13 @@
               id="deleteTaskButton"
               type="button"
               hidden
-            >
-              삭제
-            </button>
+            >삭제</button>
 
             <button
               class="cancel-button"
               id="cancelFormButton"
               type="button"
-            >
-              취소
-            </button>
+            >취소</button>
 
             <button class="save-button" type="submit">
               저장
@@ -625,25 +665,19 @@
             class="delete-button"
             id="resetRecordButton"
             type="button"
-          >
-            기록 초기화
-          </button>
+          >기록 초기화</button>
 
           <button
             class="cancel-button"
             id="cancelRecordButton"
             type="button"
-          >
-            취소
-          </button>
+          >취소</button>
 
           <button
             class="save-button"
             id="saveRecordButton"
             type="button"
-          >
-            저장
-          </button>
+          >저장</button>
 
         </div>
 
@@ -652,9 +686,42 @@
     </div>
   </div>
 
+  <!-- 일기 모달 -->
+
+  <div class="modal-overlay" id="diaryOverlay">
+    <div class="modal">
+
+      <div class="modal-title" id="diaryTitle">
+        오늘의 일기
+      </div>
+
+      <textarea
+        class="diary-textarea"
+        id="diaryContent"
+        placeholder="오늘 하루는 어땠나요?"
+      ></textarea>
+
+      <div class="modal-buttons">
+        <button
+          class="cancel-button"
+          id="cancelDiaryButton"
+          type="button"
+        >취소</button>
+
+        <button
+          class="save-button"
+          id="saveDiaryButton"
+          type="button"
+        >저장</button>
+      </div>
+
+    </div>
+  </div>
+
   <script>
 
     const STORAGE_KEY = "myquest_daily_tasks_v2";
+    const DIARY_STORAGE_KEY = "myquest_daily_diary_v1";
 
     function getDateKey(date) {
       const year = date.getFullYear();
@@ -668,6 +735,7 @@
 
     let selectedDate = today;
     let dailyTasks = loadTasks();
+    let diaryData = loadDiary();
 
     let editingTaskId = null;
     let selectedTaskId = null;
@@ -697,7 +765,7 @@
     const formTitle = document.getElementById("formTitle");
     const deleteTaskButton = document.getElementById("deleteTaskButton");
 
-    // 데이터 불러오기
+    // 퀘스트 데이터 불러오기
 
     function loadTasks() {
       try {
@@ -739,12 +807,10 @@
         return parsed;
 
       } catch (error) {
-        console.error("데이터 불러오기 오류:", error);
+        console.error("퀘스트 데이터 불러오기 오류:", error);
         return {};
       }
     }
-
-    // 데이터 저장
 
     function saveTasks() {
       try {
@@ -753,7 +819,44 @@
           JSON.stringify(dailyTasks)
         );
       } catch (error) {
-        alert("저장에 실패했어요. 저장 공간을 확인해 주세요.");
+        alert("퀘스트 저장에 실패했어요.");
+      }
+    }
+
+    // 일기 데이터 불러오기
+
+    function loadDiary() {
+      try {
+        const saved = localStorage.getItem(DIARY_STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : {};
+
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          !Array.isArray(parsed)
+        ) {
+          return parsed;
+        }
+
+        return {};
+
+      } catch (error) {
+        console.error("일기 데이터 불러오기 오류:", error);
+        return {};
+      }
+    }
+
+    function saveDiary() {
+      try {
+        localStorage.setItem(
+          DIARY_STORAGE_KEY,
+          JSON.stringify(diaryData)
+        );
+        return true;
+
+      } catch (error) {
+        alert("일기 저장에 실패했어요.");
+        return false;
       }
     }
 
@@ -844,13 +947,7 @@
       }
     });
 
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeModal();
-      }
-    });
-
-    // 새 퀘스트 입력 화면
+    // 새 퀘스트 입력
 
     function openNewTaskForm(type) {
       editingTaskId = null;
@@ -887,7 +984,7 @@
         openNewTaskForm("duration");
       });
 
-    // 퀘스트 수정 화면
+    // 퀘스트 수정
 
     function openEditModal(id) {
       const task = findTask(id);
@@ -912,8 +1009,6 @@
 
       showScreen(formScreen);
     }
-
-    // 퀘스트 저장
 
     taskForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -1022,7 +1117,7 @@
       render();
     });
 
-    // 퀘스트 카드 메뉴
+    // 퀘스트 관리 메뉴
 
     function openActionMenu(id) {
       selectedTaskId = id;
@@ -1036,6 +1131,21 @@
 
         openEditModal(selectedTaskId);
       });
+
+    // 누적 시간 계산
+
+    function getElapsed(task) {
+      let elapsed = Number(task.elapsedMs) || 0;
+
+      if (task.runningSince) {
+        elapsed += Math.max(
+          0,
+          Date.now() - task.runningSince
+        );
+      }
+
+      return elapsed;
+    }
 
     // 기록 수정 화면
 
@@ -1055,8 +1165,9 @@
       document.getElementById("recordedTimeInput").value =
         task.recordedTime || "";
 
-      const elapsed = getElapsed(task);
-      const totalMinutes = Math.floor(elapsed / 60000);
+      const totalMinutes = Math.floor(
+        getElapsed(task) / 60000
+      );
 
       document.getElementById("recordHours").value =
         Math.floor(totalMinutes / 60);
@@ -1166,16 +1277,12 @@
       return "";
     }
 
-    // 시각 표시
-
     function formatClock(date) {
       const hours = String(date.getHours()).padStart(2, "0");
       const minutes = String(date.getMinutes()).padStart(2, "0");
 
       return `${hours}:${minutes}`;
     }
-
-    // 누적 시간 표시
 
     function formatElapsed(ms) {
       const totalMinutes = Math.floor(ms / 60000);
@@ -1184,19 +1291,6 @@
       const minutes = totalMinutes % 60;
 
       return `${hours}시간 ${minutes}분`;
-    }
-
-    function getElapsed(task) {
-      let elapsed = Number(task.elapsedMs) || 0;
-
-      if (task.runningSince) {
-        elapsed += Math.max(
-          0,
-          Date.now() - task.runningSince
-        );
-      }
-
-      return elapsed;
     }
 
     // 목표 시각 기록
@@ -1212,7 +1306,7 @@
       renderTasks();
     }
 
-    // 재생 / 일시정지
+    // 타이머 재생 및 일시정지
 
     function toggleTimer(id) {
       const task = findTask(id);
@@ -1231,8 +1325,6 @@
       renderTasks();
     }
 
-    // 목표 시각 달성 여부
-
     function getTimeStatus(task) {
       if (!task.recordedTime) return "";
 
@@ -1240,8 +1332,6 @@
         ? "time-success"
         : "time-failed";
     }
-
-    // 목표 시간 달성 여부
 
     function getDurationStatus(task) {
       const targetMs =
@@ -1314,7 +1404,6 @@
             targetItem.nextElementSibling
           );
         }
-
       } else {
         if (targetItem.previousElementSibling !== dragItem) {
           questList.insertBefore(dragItem, targetItem);
@@ -1404,7 +1493,7 @@
       finishDrag();
     }
 
-    // 재생 아이콘
+    // 아이콘
 
     function playIcon() {
       return `
@@ -1413,8 +1502,6 @@
         </svg>
       `;
     }
-
-    // 일시정지 아이콘
 
     function pauseIcon() {
       return `
@@ -1449,8 +1536,6 @@
         item.className = "quest-item";
         item.dataset.taskId = task.id;
 
-        // 카드 배경
-
         if (task.type === "time") {
           const status = getTimeStatus(task);
 
@@ -1460,19 +1545,13 @@
         }
 
         if (task.type === "duration") {
-          item.classList.add(
-            getDurationStatus(task)
-          );
+          item.classList.add(getDurationStatus(task));
         }
-
-        // 퀘스트 이름
 
         const name = document.createElement("div");
 
         name.className = "quest-name";
         name.textContent = task.name;
-
-        // 이름 바로 옆 버튼
 
         const actions = document.createElement("div");
 
@@ -1484,10 +1563,7 @@
           button.type = "button";
           button.className = "record-button";
           button.textContent = "기록";
-          button.setAttribute(
-            "aria-label",
-            "현재 시각 기록"
-          );
+          button.setAttribute("aria-label", "현재 시각 기록");
 
           button.addEventListener("click", event => {
             event.stopPropagation();
@@ -1507,9 +1583,7 @@
             (task.runningSince ? " running" : "");
 
           button.innerHTML =
-            task.runningSince
-              ? pauseIcon()
-              : playIcon();
+            task.runningSince ? pauseIcon() : playIcon();
 
           button.setAttribute(
             "aria-label",
@@ -1524,18 +1598,14 @@
           actions.appendChild(button);
         }
 
-        // 목표 및 실제 기록
-
         const target = document.createElement("div");
 
         target.className = "quest-target";
 
         const targetLine = document.createElement("div");
-
         targetLine.textContent = getTargetText(task);
 
         const actualLine = document.createElement("div");
-
         actualLine.className = "actual";
 
         if (task.type === "time") {
@@ -1549,38 +1619,17 @@
         }
 
         target.append(targetLine, actualLine);
-
         item.append(name, actions, target);
-
-        // 카드 클릭 메뉴
 
         item.addEventListener("click", () => {
           if (suppressClick || dragStarted) return;
-
           openActionMenu(task.id);
         });
 
-        // 드래그 이벤트
-
-        item.addEventListener(
-          "pointerdown",
-          onPointerDown
-        );
-
-        item.addEventListener(
-          "pointermove",
-          onPointerMove
-        );
-
-        item.addEventListener(
-          "pointerup",
-          onPointerUp
-        );
-
-        item.addEventListener(
-          "pointercancel",
-          onPointerUp
-        );
+        item.addEventListener("pointerdown", onPointerDown);
+        item.addEventListener("pointermove", onPointerMove);
+        item.addEventListener("pointerup", onPointerUp);
+        item.addEventListener("pointercancel", onPointerUp);
 
         item.addEventListener("contextmenu", event => {
           event.preventDefault();
@@ -1590,14 +1639,7 @@
       });
     }
 
-    // 전체 화면 갱신
-
-    function render() {
-      renderDate();
-      renderTasks();
-    }
-
-    // 실제 시간 표시 및 색상 갱신
+    // 타이머 화면 갱신
 
     function updateActualDisplays() {
       document.querySelectorAll(".quest-item")
@@ -1620,11 +1662,54 @@
             "duration-default"
           );
 
-          item.classList.add(
-            getDurationStatus(task)
-          );
+          item.classList.add(getDurationStatus(task));
         });
     }
+
+    // 일기 작성 화면
+
+    const diaryOverlay = document.getElementById("diaryOverlay");
+    const diaryContent = document.getElementById("diaryContent");
+    const diaryTitle = document.getElementById("diaryTitle");
+
+    document.getElementById("openDiaryButton")
+      .addEventListener("click", () => {
+
+        const date = new Date(selectedDate + "T12:00:00");
+
+        diaryTitle.textContent =
+          selectedDate === today
+            ? "오늘의 일기"
+            : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 일기`;
+
+        diaryContent.value =
+          diaryData[selectedDate] || "";
+
+        diaryOverlay.classList.add("show");
+      });
+
+    function closeDiary() {
+      diaryOverlay.classList.remove("show");
+    }
+
+    document.getElementById("cancelDiaryButton")
+      .addEventListener("click", closeDiary);
+
+    document.getElementById("saveDiaryButton")
+      .addEventListener("click", () => {
+
+        diaryData[selectedDate] = diaryContent.value;
+
+        if (saveDiary()) {
+          closeDiary();
+        }
+      });
+
+    diaryOverlay.addEventListener("click", event => {
+      if (event.target === diaryOverlay) {
+        closeDiary();
+      }
+    });
 
     // 날짜 스와이프
 
@@ -1635,6 +1720,7 @@
 
     app.addEventListener("touchstart", event => {
       if (modalOverlay.classList.contains("show")) return;
+      if (diaryOverlay.classList.contains("show")) return;
       if (event.touches.length !== 1) return;
 
       touchStartX = event.touches[0].clientX;
@@ -1644,6 +1730,7 @@
 
     app.addEventListener("touchend", event => {
       if (modalOverlay.classList.contains("show")) return;
+      if (diaryOverlay.classList.contains("show")) return;
       if (event.changedTouches.length !== 1) return;
 
       const endX = event.changedTouches[0].clientX;
@@ -1663,9 +1750,14 @@
 
     // 최초 실행
 
+    function render() {
+      renderDate();
+      renderTasks();
+    }
+
     render();
 
-    // 1초마다 누적 시간 갱신
+    // 1초마다 타이머 표시 갱신
 
     setInterval(() => {
       updateActualDisplays();
