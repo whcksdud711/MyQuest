@@ -75,10 +75,71 @@
       font-weight: 800;
     }
 
+    /* 퀘스트 성공 막대 */
+
+    .progress-section {
+      margin-top: 25px;
+      padding: 15px 17px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(30,30,60,0.035);
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .progress-title {
+      font-size: 13px;
+      font-weight: 750;
+      color: #55536a;
+    }
+
+    .progress-percent {
+      font-size: 18px;
+      font-weight: 850;
+      color: #4778e8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      overflow: hidden;
+      background: #e9eaf0;
+      border-radius: 20px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #4778e8;
+      border-radius: 20px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 11px;
+      font-weight: 650;
+      color: #89869b;
+    }
+
+    .progress-success-count {
+      color: #4778e8;
+    }
+
     /* 퀘스트 카드 */
 
     .quest-list {
-      margin-top: 38px;
+      margin-top: 20px;
     }
 
     .quest-item {
@@ -449,6 +510,33 @@
       </div>
     </header>
 
+    <!-- 퀘스트 성공 막대 -->
+    <section class="progress-section" aria-label="퀘스트 성공률">
+      <div class="progress-header">
+        <div class="progress-title">오늘의 퀘스트 성공률</div>
+        <div class="progress-percent" id="progressPercent">0%</div>
+      </div>
+
+      <div
+        class="progress-track"
+        id="progressTrack"
+        role="progressbar"
+        aria-label="퀘스트 성공률"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="progress-footer">
+        <span class="progress-success-count" id="progressSuccessCount">
+          성공 0개
+        </span>
+        <span id="progressTotalCount">전체 0개</span>
+      </div>
+    </section>
+
     <section class="quest-list" id="questList"></section>
 
   </main>
@@ -729,6 +817,14 @@
     const todayLabel = document.getElementById("todayLabel");
     const questList = document.getElementById("questList");
 
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
+    const progressSuccessCount =
+      document.getElementById("progressSuccessCount");
+    const progressTotalCount =
+      document.getElementById("progressTotalCount");
+
     const modalOverlay = document.getElementById("modalOverlay");
 
     const choiceScreen = document.getElementById("choiceScreen");
@@ -862,6 +958,50 @@
       date.setDate(date.getDate() + amount);
       selectedDate = getDateKey(date);
       render();
+    }
+
+    // 성공 여부 및 성공 막대
+
+    function isTaskSuccessful(task) {
+      if (task.type === "time") {
+        if (!task.recordedTime || !task.time) return false;
+
+        return task.recordedTime <= task.time;
+      }
+
+      if (task.type === "duration") {
+        const targetMs = (
+          (Number(task.hours) || 0) * 60 +
+          (Number(task.minutes) || 0)
+        ) * 60000;
+
+        return getElapsed(task) >= targetMs;
+      }
+
+      return false;
+    }
+
+    function renderProgress() {
+      const tasks = getCurrentTasks();
+      const total = tasks.length;
+
+      const success = tasks.filter(isTaskSuccessful).length;
+
+      const percent = total === 0
+        ? 0
+        : Math.round((success / total) * 100);
+
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+
+      progressSuccessCount.textContent = `성공 ${success}개`;
+      progressTotalCount.textContent = `전체 ${total}개`;
+
+      progressTrack.setAttribute("aria-valuenow", percent);
+      progressTrack.setAttribute(
+        "aria-valuetext",
+        `${percent}%, ${success}개 성공, 전체 ${total}개`
+      );
     }
 
     // 모달
@@ -1205,6 +1345,7 @@
 
       saveTasks();
       renderTasks();
+      renderProgress();
     }
 
     // 타이머
@@ -1222,6 +1363,7 @@
 
       saveTasks();
       renderTasks();
+      renderProgress();
     }
 
     function getTimeStatus(task) {
@@ -1558,6 +1700,9 @@
 
         item.classList.add(getDurationStatus(task));
       });
+
+      // 타이머가 목표 시간에 도달하면 성공률도 갱신
+      renderProgress();
     }
 
     // 일기 작성 화면
@@ -1649,6 +1794,7 @@
 
     function render() {
       renderDate();
+      renderProgress();
       renderTasks();
     }
 
